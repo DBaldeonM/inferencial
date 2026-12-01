@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visualizaciones interactivas · Estadística Inferencial</title>
+<meta name="description" content="Visualizaciones interactivas del curso Estadística Inferencial, Universidad ESAN: una página por semana, con los datos de los casos de clase.">
+<meta name="author" content="Mg. Dante Reynaldo Baldeon Molleda">
+<meta name="theme-color" content="#03040A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&family=Sora:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#03040A;--panel:#080A13;--tx:#F1F3FA;--tx2:#8A91AB;--l1:rgba(255,255,255,.10);--l2:rgba(255,255,255,.16);--l3:rgba(255,255,255,.22);
+--cy:#46DFFF;--am:#FFB23F;--vi:#A184FF;--gr:#3DFFA6;--rd:#FF4D6D}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background-color:var(--bg);background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 56px),repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 56px);color:var(--tx);font-family:'Sora',system-ui,sans-serif;font-weight:300;line-height:1.6}
+.wrap{max-width:1180px;margin:0 auto;padding:56px 16px 40px}
+.cap{font-family:'JetBrains Mono',monospace;font-size:12.5px;letter-spacing:.14em;color:var(--tx2)}
+h1{font-weight:200;font-size:clamp(36px,6.4vw,78px);line-height:1.04;margin:14px 0 18px;letter-spacing:-.01em}
+.autor{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin:0 0 22px;padding:2px 0 2px 12px;border-left:1px solid var(--l3)}
+.autor .nombre{font-size:18px;font-weight:400}
+.autor .rol{font-size:14.5px;color:var(--tx2)}
+.lead{color:var(--tx2);max-width:760px;font-size:clamp(16.5px,1.6vw,19px);margin:0 0 26px}
+.uso{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 30px}
+.uso div{border:1px solid var(--l1);border-radius:3px;background:var(--panel);padding:16px 18px;font-size:15.5px;color:var(--tx2)}
+.uso b{display:block;font-family:'JetBrains Mono',monospace;font-weight:400;font-size:12.5px;letter-spacing:.14em;color:var(--tx);margin-bottom:4px}
+.uso i{font-style:normal;display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.saltos{position:sticky;top:0;z-index:5;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:12px 0;margin:0 0 8px;background:linear-gradient(var(--bg) 78%,transparent)}
+.saltos .cap{margin-right:8px}
+.saltos a{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--tx);text-decoration:none;border:1px solid var(--l2);border-radius:2px;padding:4px 10px;min-width:44px;text-align:center}
+.saltos a:hover,.saltos a:focus-visible{border-color:var(--cy);color:var(--cy);outline:none}
+.saltos .cuenta{margin-left:auto}
+.unidad{padding:26px 0 8px;scroll-margin-top:64px}
+.unidad h2{display:flex;flex-direction:column;gap:6px;font-weight:200;font-size:clamp(26px,3.4vw,40px);line-height:1.15;margin:0 0 16px;padding-top:18px;border-top:1px dashed var(--l2)}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.item{position:relative;display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;border:1px solid var(--l1);border-radius:3px;background:var(--panel);padding:20px 22px 18px;min-height:210px}
+.item::before{content:"";position:absolute;top:-1px;left:-1px;width:12px;height:12px;border-top:1px solid var(--tx2);border-left:1px solid var(--tx2)}
+.item::after{content:"";position:absolute;bottom:-1px;right:-1px;width:12px;height:12px;border-bottom:1px solid var(--tx2);border-right:1px solid var(--tx2)}
+a.item:hover,a.item:focus-visible{border-color:var(--cy);outline:none}
+a.item:hover::before,a.item:hover::after,a.item:focus-visible::before,a.item:focus-visible::after{border-color:var(--cy)}
+.fila{display:flex;align-items:baseline;gap:12px}
+.sem{font-family:'JetBrains Mono',monospace;font-size:30px;font-weight:400;color:var(--cy);line-height:1}
+.item b{font-weight:300;font-size:23px;line-height:1.25;margin-top:6px}
+.item .d{font-size:15.5px;color:var(--tx2);flex:1}
+.item .ir{font-family:'JetBrains Mono',monospace;font-size:12.5px;letter-spacing:.14em;color:var(--gr)}
+.item.off{opacity:.42}
+.item.off .sem{color:var(--tx2)}
+.item.off .ir{color:var(--tx2)}
+footer{color:var(--tx2);font-size:13px;margin-top:40px;padding-top:18px;border-top:1px dashed var(--l2)}
+@media (max-width:760px){.uso{grid-template-columns:1fr}.lista{grid-template-columns:1fr}.saltos .cuenta{display:none}.item{min-height:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="cap">ESTADÍSTICA INFERENCIAL · UNIVERSIDAD ESAN · 2026-2</div>
+  <h1>Visualizaciones interactivas</h1>
+  <div class="autor"><span class="nombre">Mg. Dante Reynaldo Baldeon Molleda</span><span class="rol">Principal Data Scientist · Docente de Estadística Inferencial, Universidad ESAN</span></div>
+  <p class="lead">Una página por semana, con los datos de los casos de clase. Cada página se recorre de izquierda a derecha, en etapas, y en cada etapa se mueve un control y se lee el resultado.</p>
+  <div class="uso">
+    <div><b><i style="background:var(--cy)"></i>ABRIR</b>Escanea el código QR de la lámina «Explora» o elige la semana aquí abajo. Funciona en el celular y en la computadora, sin instalar nada.</div>
+    <div><b><i style="background:var(--am)"></i>RECORRER</b>Avanza con las flechas de la barra inferior, con las teclas ← y → o deslizando el dedo. Las pestañas de arriba llevan a cada etapa.</div>
+    <div><b><i style="background:var(--gr)"></i>LEER</b>Primero predice en voz alta y después mueve el control. Lo marcado como «ilustrativo» no sale de la base del caso.</div>
+  </div>
+  <nav class="saltos" aria-label="Unidades"><span class="cap">UNIDAD</span><a href="#uI">I</a><a href="#uII">II</a><a href="#uIII">III</a><a href="#uIV">IV</a><a href="#uV">V</a><a href="#uVI">VI</a><a href="#uVII">VII</a><span class="cap cuenta">13 DE 15 PÁGINAS</span></nav>
+  <section class="unidad" id="uI"><h2><span class="cap">UNIDAD I</span>Variable aleatoria continua</h2><div class="lista"><a class="item" href="01_variable-aleatoria-continua.html"><div class="fila"><span class="sem">01</span><span class="cap">SEMANAS 1 Y 2 · PPT 01</span></div><b>Variable aleatoria continua</b><span class="d">La función de densidad como área, las probabilidades y los percentiles, el valor esperado, la varianza y la función acumulativa.</span><span class="ir">Abrir →</span></a><a class="item" href="02_distribuciones-continuas-notables.html"><div class="fila"><span class="sem">02</span><span class="cap">SEMANA 2 · PPT 02</span></div><b>Distribuciones continuas notables</b><span class="d">La uniforme y la exponencial con sus parámetros, la falta de memoria y el vínculo entre la exponencial y Poisson.</span><span class="ir">Abrir →</span></a><a class="item" href="03_normal-t-chi-cuadrada-y-f.html"><div class="fila"><span class="sem">03</span><span class="cap">SEMANA 3 · PPT 03</span></div><b>Normal, t, chi-cuadrada y F</b><span class="d">La normal y la estandarización, la suma de normales y las distribuciones t, chi-cuadrada y F con sus grados de libertad.</span><span class="ir">Abrir →</span></a></div></section>
+  <section class="unidad" id="uII"><h2><span class="cap">UNIDAD II</span>Estimación de parámetros mediante intervalos de confianza</h2><div class="lista"><a class="item" href="04_intervalos-de-confianza.html"><div class="fila"><span class="sem">04</span><span class="cap">SEMANA 4 · PPT 04</span></div><b>Intervalos de confianza</b><span class="d">El nivel de confianza como propiedad del método, los intervalos para la media, la proporción y la varianza y el tamaño de muestra.</span><span class="ir">Abrir →</span></a><a class="item" href="05_intervalos-dos-poblaciones.html"><div class="fila"><span class="sem">05</span><span class="cap">SEMANA 5 · PPT 05</span></div><b>Intervalos para dos poblaciones</b><span class="d">El intervalo para el cociente de varianzas, para la diferencia de proporciones y para la diferencia de medias.</span><span class="ir">Abrir →</span></a></div></section>
+  <section class="unidad" id="uIII"><h2><span class="cap">UNIDAD III</span>Pruebas de hipótesis</h2><div class="lista"><a class="item" href="06_pruebas-de-hipotesis-una-poblacion.html"><div class="fila"><span class="sem">06</span><span class="cap">SEMANA 6 · PPT 06</span></div><b>Pruebas de hipótesis para una población</b><span class="d">Las regiones de rechazo, los errores tipo I y tipo II y las pruebas para la media, la proporción y la varianza.</span><span class="ir">Abrir →</span></a><a class="item" href="07_valor-p-dos-varianzas-y-dos-proporciones.html"><div class="fila"><span class="sem">07</span><span class="cap">SEMANA 7 · PPT 07 Y 08</span></div><b>Valor p, dos varianzas y dos proporciones</b><span class="d">El valor p como área, la decisión con el valor p y las pruebas para comparar dos varianzas y dos proporciones.</span><span class="ir">Abrir →</span></a><a class="item" href="08_dos-promedios-y-datos-pareados.html"><div class="fila"><span class="sem">08</span><span class="cap">SEMANA 8 · PPT 07 Y 08</span></div><b>Dos promedios y datos pareados</b><span class="d">Las pruebas Z, t de Student y t de Welch para dos promedios independientes y la prueba para datos pareados.</span><span class="ir">Abrir →</span></a></div></section>
+  <section class="unidad" id="uIV"><h2><span class="cap">UNIDAD IV</span>Análisis de varianza con un factor</h2><div class="lista"><a class="item" href="09_analisis-de-varianza.html"><div class="fila"><span class="sem">09</span><span class="cap">SEMANA 9 · PPT 09</span></div><b>Análisis de varianza de un factor</b><span class="d">La variabilidad entre grupos y dentro de los grupos, la prueba F, los supuestos y las comparaciones múltiples.</span><span class="ir">Abrir →</span></a></div></section>
+  <section class="unidad" id="uV"><h2><span class="cap">UNIDAD V</span>Métodos estadísticos no paramétricos</h2><div class="lista"><a class="item" href="10_wilcoxon-y-mann-whitney.html"><div class="fila"><span class="sem">10</span><span class="cap">SEMANA 10 · PPT 10 Y 11</span></div><b>Wilcoxon y Mann-Whitney</b><span class="d">Cuándo usar una prueba no paramétrica, los rangos, la prueba de Wilcoxon para una muestra y la U de Mann-Whitney.</span><span class="ir">Abrir →</span></a><a class="item" href="11_muestras-relacionadas-y-kruskal-wallis.html"><div class="fila"><span class="sem">11</span><span class="cap">SEMANA 11 · PPT 10 Y 11</span></div><b>Muestras relacionadas y Kruskal-Wallis</b><span class="d">La prueba de Wilcoxon para dos muestras relacionadas y la prueba de Kruskal-Wallis con sus comparaciones.</span><span class="ir">Abrir →</span></a></div></section>
+  <section class="unidad" id="uVI"><h2><span class="cap">UNIDAD VI</span>Medidas de asociación</h2><div class="lista"><div class="item off" aria-disabled="true"><div class="fila"><span class="sem">12</span><span class="cap">SEMANA 12 · PPT 12</span></div><b>Chi-cuadrada y medidas de asociación</b><span class="d">Las frecuencias esperadas, la prueba chi-cuadrada de independencia y los coeficientes phi, V de Cramer, de contingencia y gamma.</span><span class="ir">En preparación</span></div></div></section>
+  <section class="unidad" id="uVII"><h2><span class="cap">UNIDAD VII</span>Correlación y regresión lineal</h2><div class="lista"><div class="item off" aria-disabled="true"><div class="fila"><span class="sem">13</span><span class="cap">SEMANA 13 · PPT 13</span></div><b>Correlación entre variables cuantitativas</b><span class="d">Los coeficientes de Pearson y de Spearman, su lectura y la prueba de significancia de la correlación.</span><span class="ir">En preparación</span></div><a class="item" href="14_regresion-lineal-simple.html"><div class="fila"><span class="sem">14</span><span class="cap">SEMANA 14 · PPT 14 Y 15</span></div><b>Regresión lineal simple</b><span class="d">La recta de mínimos cuadrados, la lectura de b₁ y b₀, SCT = SCR + SCE, la prueba t y el intervalo de β₁.</span><span class="ir">Abrir →</span></a><a class="item" href="15_regresion-lineal-multiple.html"><div class="fila"><span class="sem">15</span><span class="cap">SEMANA 15 · PPT 14 Y 15</span></div><b>Regresión lineal múltiple</b><span class="d">Lo que el área no explica, los coeficientes con las demás constantes, la prueba F, las pruebas t, el R² ajustado, la intensidad y los intervalos.</span><span class="ir">Abrir →</span></a></div></section>
+  <footer>Elaborado por Mg. Dante Reynaldo Baldeon Molleda · Principal Data Scientist · Docente de Estadística Inferencial, Universidad ESAN · 2026-2.</footer>
+</div>
+</body>
+</html>

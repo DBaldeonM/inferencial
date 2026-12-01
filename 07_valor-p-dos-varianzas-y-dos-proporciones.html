@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valor p, dos varianzas y dos proporciones · Estadística Inferencial</title>
+<meta name="description" content="El valor p, la prueba F para dos varianzas y la prueba Z para dos proporciones con las agencias de Cumbre del Sur.">
+<meta name="author" content="Mg. Dante Reynaldo Baldeon Molleda">
+<meta name="theme-color" content="#03040A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&family=Sora:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+/* ═══ sistema de diseño del docente · versión horizontal (28 nov) ═══════════════════════════════════════════
+   Paleta y significado de los acentos del docente; tipografía más grande y con jerarquía; láminas que se recorren
+   de izquierda a derecha; paneles de 1 px con esquinas tipo HUD; grillas punteadas; sin sombras ni emojis. */
+:root{
+  --c:#FFB23F; --bg:#03040A; --panel:#080A13; --panel2:#0C0F1B; --tx:#F1F3FA; --tx2:#8A91AB; --tx3:#5E6680;
+  --l1:rgba(255,255,255,.10); --l2:rgba(255,255,255,.16); --l3:rgba(255,255,255,.22);
+  --cy:#46DFFF; --am:#FFB23F; --vi:#A184FF; --gr:#3DFFA6; --rd:#FF4D6D;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:'Sora',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --barra:58px; --pie:64px;
+  --fs-display:clamp(42px,6.2vw,86px); --fs-h2:clamp(28px,3.3vw,46px); --fs-lead:clamp(16.5px,1.45vw,20px);
+  --fs-body:16.5px; --fs-label:12.5px; --fs-read:15.5px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--sans);font-weight:300;font-size:var(--fs-body);line-height:1.6;
+  -webkit-font-smoothing:antialiased;overflow:hidden;
+  background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 56px),
+                   repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 56px)}
+#fondo{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+a{color:inherit}
+sub,sup{font-size:.72em;line-height:0}
+button{font:inherit}
+.cap{font-family:var(--mono);font-size:var(--fs-label);font-weight:400;letter-spacing:.14em;color:var(--tx2)}
+.num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.c-cy{color:var(--cy)} .c-am{color:var(--am)} .c-vi{color:var(--vi)} .c-gr{color:var(--gr)} .c-rd{color:var(--rd)} .c-tx2{color:var(--tx2)}
+
+/* ── barra superior: marca y etapas ── */
+.barra{position:fixed;top:0;left:0;right:0;height:var(--barra);z-index:30;display:flex;align-items:center;gap:18px;padding:0 20px;
+  background:rgba(3,4,10,.88);border-bottom:1px solid var(--l1);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.barra .marca{font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--tx2);white-space:nowrap}
+.barra .marca b{color:var(--tx);font-weight:400}
+.barra .indice{font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--tx2);text-decoration:none;white-space:nowrap;
+  border:1px solid var(--l2);border-radius:2px;padding:5px 9px}
+.barra .indice:hover,.barra .indice:focus-visible{color:var(--cy);border-color:var(--cy);outline:none}
+.barra .marca a{color:inherit;text-decoration:none}.barra .marca a:hover b,.barra .marca a:focus-visible b{color:var(--cy)}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;justify-content:flex-start}
+.tabs > :first-child{margin-left:auto} .tabs > :last-child{margin-right:auto}
+.tabs::-webkit-scrollbar{display:none}
+.tab{display:flex;align-items:center;gap:8px;background:none;border:0;border-bottom:1px solid transparent;color:var(--tx2);
+  padding:8px 11px;cursor:pointer;white-space:nowrap;font-size:14px}
+.tab b{font-family:var(--mono);font-weight:400;font-size:12px;color:var(--tx3)}
+.tab:hover{color:var(--tx)}
+.tab.activa{color:var(--tx);border-bottom-color:var(--tx)}
+@media (max-width:1440px) and (min-width:901px){.tab{padding:8px 8px;gap:6px;font-size:13.5px}.barra{gap:12px}}
+.tab.activa b{color:var(--tx)}
+.tab:focus-visible{outline:1px dashed var(--tx2);outline-offset:2px}
+
+/* ── la pista horizontal ── */
+.pista{position:fixed;top:var(--barra);bottom:var(--pie);left:0;right:0;z-index:1;display:flex;overflow-x:auto;overflow-y:hidden;
+  scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.pista::-webkit-scrollbar{display:none}
+.lamina{flex:0 0 100%;width:100%;height:100%;overflow-y:auto;overflow-x:hidden;scroll-snap-align:start;scroll-snap-stop:always}
+.dentro{max-width:1320px;margin:0 auto;padding:30px 40px 34px}
+
+/* ── pie: anterior, contador, siguiente ── */
+.pie{position:fixed;left:0;right:0;bottom:0;height:var(--pie);z-index:30;display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;background:rgba(3,4,10,.92);border-top:1px solid var(--l1);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.flecha{display:flex;align-items:center;gap:10px;background:rgba(3,4,10,.86);border:1px solid var(--l2);border-radius:2px;color:var(--tx);
+  padding:10px 16px;min-height:44px;cursor:pointer;font-size:14px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.flecha:hover{border-color:var(--tx2)}
+.flecha:disabled{opacity:.25;cursor:default}
+.flecha .k{font-family:var(--mono);font-size:12px;color:var(--tx2)}
+.flecha:focus-visible{outline:1px dashed var(--tx2);outline-offset:2px}
+.contador{font-family:var(--mono);font-size:13px;color:var(--tx2);letter-spacing:.12em;background:rgba(3,4,10,.86);padding:6px 10px;border-radius:2px}
+.contador b{color:var(--tx);font-weight:400}
+.progreso{position:fixed;top:var(--barra);left:0;height:1px;background:var(--tx);z-index:31;transition:width .35s ease}
+
+/* ── portada ── */
+.portada .dentro{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;align-items:center;min-height:100%}
+.portada h1{font-weight:200;font-size:var(--fs-display);line-height:1.02;letter-spacing:-.02em;margin:14px 0 18px}
+.autor{display:flex;flex-direction:column;gap:2px;margin:0 0 24px;padding:2px 0 2px 14px;border-left:1px solid var(--l3)}
+.autor .nombre{font-size:18px;font-weight:400;color:var(--tx)}
+.autor .rol{font-size:14.5px;color:var(--tx2)}
+.tesis{font-size:var(--fs-lead);max-width:640px;margin:0 0 26px;color:var(--tx)}
+.formula{display:inline-block;font-family:var(--mono);font-weight:300;font-size:clamp(14px,1.55vw,19px);border:1px solid var(--l2);
+  border-radius:3px;background:var(--panel);padding:14px 18px;max-width:100%;overflow-x:auto;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.kpi{position:relative;border:1px solid var(--l1);border-radius:3px;background:rgba(8,10,19,.85);padding:20px 20px 18px}
+.kpi .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:clamp(30px,3.4vw,46px);font-weight:300;margin:10px 0 4px;white-space:nowrap;line-height:1.05}
+.kpi .u{font-size:14px;color:var(--tx2);line-height:1.45}
+.leyenda{display:flex;flex-wrap:wrap;gap:10px 22px;margin:26px 0 0}
+.leyenda span{font-size:14px;color:var(--tx2);display:inline-flex;align-items:center;gap:9px}
+.leyenda i{display:inline-block;width:10px;height:10px;border-radius:2px}
+.empezar{margin-top:28px}
+
+/* ── cabecera de una etapa ── */
+.cab{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 22px;align-items:end;margin:0 0 24px}
+.cab .n{grid-row:span 2;font-family:var(--mono);font-weight:300;font-size:clamp(40px,4.4vw,64px);line-height:.9;color:transparent;
+  -webkit-text-stroke:1px var(--tx3)}
+.cab h2{font-weight:200;font-size:var(--fs-h2);line-height:1.1;margin:0;letter-spacing:-.01em}
+.cab .frase{color:var(--tx2);font-size:var(--fs-lead);max-width:900px;margin:4px 0 0;line-height:1.5}
+
+/* ── paneles con esquinas tipo HUD ── */
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr);gap:22px;align-items:start}
+.grid.mitades{grid-template-columns:repeat(2,minmax(0,1fr))}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.panel{position:relative;border:1px solid var(--l1);border-radius:3px;background:rgba(8,10,19,.88);padding:20px}
+.panel::before,.panel::after{content:"";position:absolute;width:12px;height:12px;pointer-events:none}
+.panel::before{top:-1px;left:-1px;border-top:1px solid var(--tx2);border-left:1px solid var(--tx2)}
+.panel::after{bottom:-1px;right:-1px;border-bottom:1px solid var(--tx2);border-right:1px solid var(--tx2)}
+.panel h3,.rotulo{margin:0 0 14px;font-family:var(--mono);font-weight:400;font-size:var(--fs-label);letter-spacing:.14em;color:var(--tx2);line-height:1.5}
+.panel h3::before,.rotulo::before{content:"";width:6px;height:6px;background:var(--tx2);display:inline-block;vertical-align:middle;margin:0 10px 2px 0}
+.chart{width:100%;position:relative}
+.chart svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.ctrl{margin:0 0 20px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .fila{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 6px}
+.ctrl .fila label{font-size:15.5px}
+.ctrl .fila output{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:16px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--l3);border-radius:1px}
+input[type=range]::-moz-range-track{height:2px;background:var(--l3);border-radius:1px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-9px;border-radius:50%;
+  background:var(--bg);border:1px solid var(--c);box-shadow:inset 0 0 0 5px var(--c)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--bg);border:1px solid var(--c);box-shadow:inset 0 0 0 5px var(--c)}
+input[type=range]:focus-visible{outline:1px dashed var(--tx2);outline-offset:2px}
+input[type=range]:disabled{opacity:.3}
+.r-cy{--c:var(--cy)} .r-am{--c:var(--am)} .r-vi{--c:var(--vi)} .r-gr{--c:var(--gr)} .r-rd{--c:var(--rd)}
+.botones{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 0}
+.btn{font-family:var(--mono);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--tx);background:transparent;
+  border:1px solid var(--l3);border-radius:2px;padding:11px 16px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--tx2)}
+.btn:focus-visible{outline:1px dashed var(--tx2);outline-offset:2px}
+.btn.vi{border-color:var(--vi);color:var(--vi)} .btn.gr{border-color:var(--gr);color:var(--gr)}
+.btn.am{border-color:var(--am);color:var(--am)} .btn.cy{border-color:var(--cy);color:var(--cy)}
+.btn.chico{padding:7px 12px;min-height:36px;font-size:12px;letter-spacing:.08em}
+.btn[aria-pressed=true]{background:rgba(255,255,255,.07);border-color:var(--tx)}
+.btn[aria-pressed=false]{color:var(--tx2);border-color:var(--l2)}
+.btn.cy[aria-pressed=true]{background:rgba(70,223,255,.12);border-color:var(--cy);color:var(--cy)}
+.btn:disabled{opacity:.3;cursor:default}
+.interruptor{display:block;position:relative;padding:2px 0 2px 50px;min-height:24px;font-size:15.5px;cursor:pointer;margin:0 0 16px;user-select:none}
+.interruptor input{position:absolute;opacity:0;width:1px;height:1px}
+.interruptor .pista2{width:36px;height:20px;border:1px solid var(--l3);border-radius:10px;position:absolute;left:0;top:3px}
+.interruptor .pista2::after{content:"";position:absolute;top:4px;left:4px;width:10px;height:10px;border-radius:50%;background:var(--tx2)}
+.interruptor input:checked + .pista2{border-color:var(--tx)}
+.interruptor input:checked + .pista2::after{left:20px;background:var(--tx)}
+.interruptor input:focus-visible + .pista2{outline:1px dashed var(--tx2);outline-offset:2px}
+.lectura{border-left:2px solid var(--gr);padding:4px 0 4px 16px;margin:0;font-size:16.5px;line-height:1.6}
+.lectura + .lectura{margin-top:12px}
+.lectura.rd{border-left-color:var(--rd)}
+.lectura p{margin:0 0 10px} .lectura p:last-child{margin:0}
+.dato{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:10px 0;border-bottom:1px dashed var(--l2);font-size:15.5px}
+.dato:last-child{border-bottom:0}
+.dato span:last-child{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right;font-size:var(--fs-read)}
+.grande{font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:300;font-size:clamp(34px,3.6vw,48px);line-height:1.05}
+.ilus{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--tx2);
+  border:1px dashed var(--tx2);border-radius:2px;padding:1px 7px;vertical-align:middle;margin-left:6px}
+.ilus[hidden]{display:none}
+.nota{font-size:14px;color:var(--tx2);margin:12px 0 0;line-height:1.55}
+/* hipótesis con llave dibujada en SVG: la llave mide lo mismo que las dos filas */
+.hip{display:flex;align-items:stretch;gap:12px;font-family:var(--mono);font-size:15.5px;margin:0 0 18px}
+.hip .llave{position:relative;width:12px;flex:none}
+.hip .llave svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hip .llave path{fill:none;stroke:var(--tx2);stroke-width:1.3}
+.hip .filas{display:flex;flex-direction:column;gap:6px;padding:3px 0}
+.tabla{width:100%;border-collapse:collapse;font-size:14.5px}
+.tabla th{font-family:var(--mono);font-weight:400;font-size:11.5px;letter-spacing:.12em;color:var(--tx2);text-align:right;padding:9px 10px;border-bottom:1px solid var(--l2);white-space:nowrap}
+.tabla th:first-child,.tabla td:first-child{text-align:left}
+.tabla td{padding:10px;border-bottom:1px dashed var(--l1);text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.tabla td:first-child{font-family:var(--sans)}
+.tabla tr.sel td{background:rgba(255,255,255,.04)}
+.desplaza{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--l3);border-radius:2px;padding:7px 10px;
+  font-family:var(--mono);font-size:12.5px;white-space:nowrap;transform:translate(-50%,-118%);z-index:5}
+.tip[hidden]{display:none}
+.solo-movil{display:none}
+
+/* ── svg ── */
+svg text{font-family:var(--mono);font-size:12.5px;fill:var(--tx2)}
+svg .eje line{stroke:var(--l3)}
+svg line.rej{stroke:var(--l2);stroke-dasharray:3 5}
+svg .lbl{fill:var(--tx)}
+
+/* ── cierre y flujo ── */
+.flujo{position:relative;border:1px solid var(--l1);border-radius:3px;background:rgba(8,10,19,.88);padding:12px 0}
+.flujo svg{display:block;width:100%;height:auto}
+.flujo .nodo{cursor:pointer}
+.flujo .nodo rect{fill:var(--bg);stroke-width:1}
+.flujo .nodo:focus{outline:none}
+.flujo .nodo:focus-visible rect,.flujo .nodo.sel rect{stroke-width:2}
+.flujo .nodo text{font-family:var(--sans);font-size:14px;fill:var(--tx)}
+.flujo .nodo text.k{font-family:var(--mono);font-size:11px;letter-spacing:.14em;fill:var(--tx2)}
+.flujo path.con{fill:none;stroke:var(--l3);stroke-width:1;stroke-dasharray:4 5;animation:flujo 1.6s linear infinite}
+@keyframes flujo{to{stroke-dashoffset:-18}}
+.detalle{min-height:96px;margin:18px 0 0}
+.q{font-size:17px;margin:8px 0 0;color:var(--tx)}
+.r{font-size:15px;color:var(--tx2);margin:6px 0 0}
+.sintesis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 0}
+.sintesis > div{position:relative;border:1px solid var(--l1);border-radius:3px;background:rgba(8,10,19,.88);padding:16px 18px}
+
+@media (max-width:1100px){ .sintesis{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:900px){
+  :root{--barra:52px;--pie:60px;--fs-body:16px}
+  .dentro{padding:20px 16px 28px}
+  .portada .dentro{grid-template-columns:minmax(0,1fr);gap:26px;align-items:start}
+  .grid,.grid.mitades{grid-template-columns:minmax(0,1fr)}
+  .sintesis{grid-template-columns:minmax(0,1fr)}
+  .barra{gap:10px;padding:0 10px}
+  .barra .marca{display:none}
+  .tabs{justify-content:flex-start}
+  .tab span{display:none}
+  .tab.activa span{display:inline}
+  .flecha .t{display:none}
+  .solo-movil{display:inline}
+  .cab{gap:2px 14px}
+  svg text{font-size:12px}
+}
+@media (max-height:800px) and (min-width:901px){
+  .dentro{padding-top:18px;padding-bottom:22px}
+  .cab{margin-bottom:14px} .cab h2{font-size:clamp(26px,2.7vw,38px)} .cab .frase{font-size:16px} .cab .n{font-size:46px}
+  .panel{padding:16px} .ctrl{margin-bottom:12px} .dato{padding:7px 0} .col{gap:14px} .grid{gap:18px}
+  .portada h1{font-size:clamp(40px,5.2vw,70px)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+/* ── preguntas de opción (qué modelo, qué prueba): una tarjeta por enunciado ── */
+.quiz{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px}
+.quiz .q{position:relative;border:1px solid var(--l1);border-radius:3px;background:var(--panel);padding:18px 20px}
+.quiz .q .num{font-family:var(--mono);font-size:12.5px;letter-spacing:.14em;color:var(--tx2)}
+.quiz .q p{margin:6px 0 12px;font-size:16px;line-height:1.5}
+.quiz .opc{display:flex;flex-wrap:wrap;gap:8px}
+.quiz .opc button{font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;background:none;color:var(--tx);border:1px solid var(--l2);
+  border-radius:2px;padding:8px 12px;cursor:pointer}
+.quiz .opc button:hover,.quiz .opc button:focus-visible{border-color:var(--cy);outline:none}
+.quiz .opc button.ok{border-color:var(--gr);color:var(--gr)}
+.quiz .opc button.no{border-color:var(--rd);color:var(--rd)}
+.quiz .fb{margin:12px 0 0;font-size:15px;line-height:1.5;color:var(--tx2)}
+.quiz .q.bien{border-color:rgba(61,255,166,.45)} .quiz .q.mal{border-color:rgba(255,77,109,.45)}
+@media (max-width:900px){.quiz{grid-template-columns:minmax(0,1fr)}}
+/* ── selector segmentado (elegir una distribución, un modelo o una prueba) ── */
+.seg{display:flex;flex-wrap:wrap;gap:0;margin:0 0 16px;border:1px solid var(--l2);border-radius:2px;width:max-content;max-width:100%}
+.seg button{background:none;border:0;border-right:1px solid var(--l2);color:var(--tx2);padding:9px 14px;cursor:pointer;font-size:14.5px}
+.seg button:last-child{border-right:0}
+.seg button:hover,.seg button:focus-visible{color:var(--tx);outline:none}
+.seg button.activo{color:var(--bg);background:var(--am)}
+.ov{text-decoration:overline;text-decoration-thickness:1px;font-style:normal}
+
+</style>
+</head>
+<body>
+<canvas id="fondo" aria-hidden="true"></canvas>
+<header class="barra">
+  <div class="marca"><a href="index.html" title="Todas las semanas"><b>ESTADÍSTICA INFERENCIAL</b></a> · SEMANA 7</div>
+  <nav class="tabs" id="tabs" aria-label="Etapas"></nav>
+  <a class="indice" href="index.html" title="Todas las semanas">ÍNDICE</a>
+</header>
+<div class="progreso" id="progreso"></div>
+
+<main class="pista" id="pista">
+
+<section class="lamina portada" id="inicio" data-corto="Inicio">
+  <div class="dentro">
+    <div>
+      <div class="cap">UNIDAD III · SEMANA 7</div>
+      <h1>Valor p, dos varianzas y dos proporciones</h1>
+      <div class="autor"><span class="nombre">Mg. Dante Reynaldo Baldeon Molleda</span><span class="rol">Principal Data Scientist · Docente de Estadística Inferencial, Universidad ESAN</span></div>
+      <p class="tesis">El valor p dice la misma decisión con una probabilidad. Con él se comparan dos agencias: primero su dispersión, después su mora.</p>
+      <div class="formula" id="formula"></div>
+      <div><button class="btn gr empezar" data-ir="1">Empezar →</button></div>
+    </div>
+    <div>
+      <div class="kpis">
+        <div class="kpi panel"><div class="cap">LA REGLA</div><div class="v c-gr" style="font-size:clamp(22px,2.4vw,32px)">p &lt; α</div><div class="u">se rechaza H<sub>0</sub></div></div>
+        <div class="kpi panel"><div class="cap">F NORTE Y SUR</div><div class="v c-am" id="k-f"></div><div class="u">valor p bilateral</div></div>
+        <div class="kpi panel"><div class="cap">Z DE LA MORA</div><div class="v c-am" id="k-z"></div><div class="u">valor p bilateral</div></div>
+        <div class="kpi panel"><div class="cap">SIGNIFICANCIA</div><div class="v c-rd">5 %</div><div class="u">la fija la gerencia</div></div>
+      </div>
+      <div class="leyenda" aria-label="Código de color">
+        <span><i style="background:var(--cy)"></i>la distribución bajo H<sub>0</sub></span>
+        <span><i style="background:var(--am)"></i>el estadístico y el valor p</span>
+        <span><i style="background:var(--gr)"></i>la decisión</span>
+        <span><i style="background:var(--rd)"></i>la región de rechazo y α</span>
+      </div>
+      <p class="nota">Financiera Cumbre del Sur S.A.C.: los datos de las agencias de la Unidad II, ahora como pruebas. Lo marcado como <span class="ilus" style="margin:0">ilustrativo</span> es un valor hipotético. Avanza con las flechas, el teclado o deslizando.</p>
+    </div>
+  </div>
+</section>
+
+<section class="lamina" id="e1" data-corto="Valor p">
+  <div class="dentro">
+    <div class="cab"><span class="n">01</span><h2>Qué es el valor p</h2>
+      <p class="frase">Es la probabilidad de obtener un estadístico tan alejado de H<sub>0</sub> como el observado, o más, suponiendo que H<sub>0</sub> es verdadera.</p></div>
+    <div class="grid">
+      <div class="panel"><h3>EL ÁREA MÁS ALLÁ DEL ESTADÍSTICO · NORMAL ESTÁNDAR</h3><div class="chart" id="g1"></div></div>
+      <div class="col">
+        <div class="panel">
+          <div class="seg" id="seg1"><button type="button" data-l="b">H₁: ≠</button><button type="button" data-l="i">H₁: &lt;</button><button type="button" data-l="d" class="activo">H₁: &gt;</button></div>
+          <div class="ctrl"><div class="fila"><label for="z1">Estadístico Z</label><output id="o-z1" class="c-am"></output></div>
+            <input type="range" id="z1" class="r-am" min="-4" max="4" step="0.01" value="2.51"></div>
+          <div class="ctrl"><div class="fila"><label for="a1">Nivel de significancia α</label><output id="o-a1" class="c-rd"></output></div>
+            <input type="range" id="a1" class="r-rd" min="0.01" max="0.10" step="0.005" value="0.04"></div>
+          <div class="dato"><span>Valor p</span><span id="o-p1" class="c-am"></span></div>
+          <div class="dato"><span>Decisión</span><span id="o-d1" class="c-gr"></span></div>
+        </div>
+        <p class="lectura" id="l1"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="lamina" id="e2" data-corto="Tres ejemplos">
+  <div class="dentro">
+    <div class="cab"><span class="n">02</span><h2>Los tres ejemplos de la semana pasada, con valor p</h2>
+      <p class="frase">Misma decisión, otro camino: si el estadístico cae en la región de rechazo, el valor p es menor que α.</p></div>
+    <div class="grid">
+      <div class="panel"><h3 id="t2"></h3><div class="chart" id="g2"></div></div>
+      <div class="col">
+        <div class="panel">
+          <div class="seg" id="seg2"><button type="button" data-e="t" class="activo">Ticket · t</button><button type="button" data-e="z">Mora · Z</button><button type="button" data-e="c">Dispersión · χ²</button></div>
+          <div class="dato"><span>Hipótesis alternativa</span><span id="o-h2" class="mono"></span></div>
+          <div class="dato"><span>Estadístico</span><span id="o-e2" class="c-am"></span></div>
+          <div class="dato"><span>Región de rechazo</span><span id="o-r2" class="c-rd"></span></div>
+          <div class="dato"><span>Valor p · α</span><span id="o-p2" class="mono"></span></div>
+          <div class="dato"><span>Decisión</span><span id="o-d2" class="c-gr"></span></div>
+        </div>
+        <p class="lectura" id="l2"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="lamina" id="e3" data-corto="Dos varianzas">
+  <div class="dentro">
+    <div class="cab"><span class="n">03</span><h2>¿Son igual de homogéneas?</h2>
+      <p class="frase">La prueba F compara el cociente de las varianzas muestrales con la F de Fisher. Va primero, porque decide la prueba de los promedios.</p></div>
+    <div class="grid">
+      <div class="panel"><h3 id="t3"></h3><div class="chart" id="g3"></div></div>
+      <div class="col">
+        <div class="panel">
+          <div class="seg" id="seg3"><button type="button" data-p="ns" class="activo">Norte y Sur</button><button type="button" data-p="cs">Centro y Sur</button></div>
+          <div class="hip"><div class="llave"><svg viewBox="0 0 12 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M11,1 C6,1 6,5 6,12 L6,40 C6,46 4,50 1,50 C4,50 6,54 6,60 L6,88 C6,95 6,99 11,99"/></svg></div>
+            <div class="filas"><span>H<sub>0</sub>: σ₁² = σ₂²</span><span>H<sub>1</sub>: σ₁² ≠ σ₂²</span></div></div>
+          <div class="ctrl"><div class="fila"><label for="a3">Nivel de significancia α</label><output id="o-a3" class="c-rd"></output></div>
+            <input type="range" id="a3" class="r-rd" min="0.01" max="0.10" step="0.005" value="0.05"></div>
+          <div class="dato"><span>F = s₁² / s₂²</span><span id="o-e3" class="c-am"></span></div>
+          <div class="dato"><span>Región de rechazo</span><span id="o-r3" class="c-rd"></span></div>
+          <div class="dato"><span>Valor p</span><span id="o-p3" class="c-am"></span></div>
+          <div class="dato"><span>Para los promedios</span><span id="o-d3" class="c-gr"></span></div>
+        </div>
+        <p class="lectura" id="l3"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="lamina" id="e4" data-corto="Dos proporciones">
+  <div class="dentro">
+    <div class="cab"><span class="n">04</span><h2>¿La mora difiere entre el Norte y el Sur?</h2>
+      <p class="frase">Se restan las dos proporciones. El error estándar se arma con la proporción ponderada p̄, porque H<sub>0</sub> supone que son iguales.</p></div>
+    <div class="grid">
+      <div class="panel"><h3>Z BAJO H<sub>0</sub>: π<sub>NORTE</sub> = π<sub>SUR</sub> · BILATERAL</h3><div class="chart" id="g4"></div></div>
+      <div class="col">
+        <div class="panel">
+          <div class="ctrl"><div class="fila"><label for="x4" id="lx4">Créditos en mora del Norte (de 40)</label><output id="o-x4" class="c-am"></output></div>
+            <input type="range" id="x4" class="r-am" min="3" max="28" step="1" value="16"></div>
+          <div class="ctrl"><div class="fila"><label for="a4">Nivel de significancia α</label><output id="o-a4" class="c-rd"></output></div>
+            <input type="range" id="a4" class="r-rd" min="0.01" max="0.10" step="0.005" value="0.05"></div>
+          <div class="dato"><span>p̂<sub>Norte</sub> · p̂<sub>Sur</sub> · p̄</span><span id="o-p4" class="c-cy"></span></div>
+          <div class="dato"><span>Z</span><span id="o-e4" class="c-am"></span></div>
+          <div class="dato"><span>Valor p</span><span id="o-v4" class="c-am"></span></div>
+          <div class="dato"><span>Decisión</span><span id="o-d4" class="c-gr"></span></div>
+        </div>
+        <p class="lectura" id="l4"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="lamina" id="e5" data-corto="Qué no es">
+  <div class="dentro">
+    <div class="cab"><span class="n">05</span><h2>Qué es y qué no es el valor p</h2>
+      <p class="frase">El valor p se calcula suponiendo que H<sub>0</sub> es verdadera. No mide el tamaño de una diferencia ni la probabilidad de que H<sub>0</sub> sea cierta.</p></div>
+    <div class="quiz" id="quiz"></div>
+    <p class="lectura" id="l5" style="margin-top:18px"></p>
+  </div>
+</section>
+
+<section class="lamina" id="cierre" data-corto="Síntesis">
+  <div class="dentro">
+    <div class="cab"><span class="n">06</span><h2>Qué responde cada prueba</h2>
+      <p class="frase">Toca un nodo para ver su pregunta y su resultado en el caso.</p></div>
+    <div class="flujo" id="flujo"></div>
+    <div class="panel detalle" id="detalle" aria-live="polite"></div>
+    <div class="sintesis" id="sintesis"></div>
+    <p class="nota" style="margin-top:22px">Elaborado por Mg. Dante Reynaldo Baldeon Molleda · Principal Data Scientist · Docente de Estadística Inferencial, Universidad ESAN · 2026-2. Caso Financiera Cumbre del Sur S.A.C. del curso.</p>
+  </div>
+</section>
+
+</main>
+
+<nav class="pie" aria-label="Navegación">
+  <button class="flecha" id="ant" type="button"><span aria-hidden="true">←</span><span class="t"></span></button>
+  <span class="contador" id="contador"></span>
+  <button class="flecha" id="sig" type="button"><span class="t"></span><span aria-hidden="true">→</span></button>
+</nav>
+
+<script>
+"use strict";
+const DATA = {};
+const REF = {"ej": {"t": {"est": 2.000624642147342, "c": 1.7975143742514805, "p": 0.026214397868652206}, "z": {"est": -0.3952847075210477, "c": -1.5547735945968535, "p": 0.34631639202097997}, "c": {"est": 61.56410256410256, "ci": 23.65432455759302, "cs": 58.12005973468633, "p": 0.024183585624938164, "espejo": 21.852807658181327}}, "ag": {"Norte": {"n": 40, "xb": 4480, "s": 920, "mora": 16}, "Sur": {"n": 35, "xb": 4060, "s": 610, "mora": 6}, "Centro": {"n": 32, "xb": 4285, "s": 680}}, "fns": {"F": 2.2746573501746843, "p": 0.016505796678547124}, "fcs": {"F": 1.2426766998118786, "p": 0.5354188034789644}, "zns": {"z": 2.1690387808960727, "p": 0.03007973977579481}};
+// ═══ común a las dos páginas ═══════════════════════════════════════════════════════════════════════
+const MENOS = "−", NB = " ";
+const REDUCIDO = matchMedia("(prefers-reduced-motion: reduce)");
+
+// ── distribuciones (Lanczos + beta incompleta regularizada) ──
+function lgamma(x) {
+  const c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059,
+    12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+  if (x < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * x)) - lgamma(1 - x);
+  x -= 1; let a = c[0]; const t = x + 7.5;
+  for (let i = 1; i < 9; i++) a += c[i] / (x + i);
+  return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+}
+function betacf(a, b, x) {
+  const FP = 1e-300; let qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap;
+  if (Math.abs(d) < FP) d = FP; d = 1 / d; let h = d;
+  for (let m = 1; m <= 400; m++) {
+    const m2 = 2 * m; let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FP) d = FP; c = 1 + aa / c; if (Math.abs(c) < FP) c = FP; d = 1 / d; h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FP) d = FP; c = 1 + aa / c; if (Math.abs(c) < FP) c = FP; d = 1 / d;
+    const del = d * c; h *= del; if (Math.abs(del - 1) < 3e-16) break;
+  }
+  return h;
+}
+function ibeta(x, a, b) {
+  if (x <= 0) return 0; if (x >= 1) return 1;
+  const bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+  return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b;
+}
+const tdos = (t, gl) => ibeta(gl / (gl + t * t), gl / 2, 0.5);              // valor p bilateral de la t
+const tcdf = (t, gl) => t >= 0 ? 1 - tdos(t, gl) / 2 : tdos(t, gl) / 2;
+const tpdf = (t, gl) => Math.exp(lgamma((gl + 1) / 2) - lgamma(gl / 2) - 0.5 * Math.log(gl * Math.PI) - (gl + 1) / 2 * Math.log(1 + t * t / gl));
+function tinv(p, gl) { let lo = -60, hi = 60; for (let i = 0; i < 120; i++) { const m = (lo + hi) / 2; if (tcdf(m, gl) < p) lo = m; else hi = m; } return (lo + hi) / 2; }
+const fsup = (f, d1, d2) => f <= 0 ? 1 : ibeta(d2 / (d2 + d1 * f), d2 / 2, d1 / 2);   // P(F > f)
+const fpdf = (f, d1, d2) => f <= 0 ? 0 : Math.exp(0.5 * (d1 * Math.log(d1 * f) + d2 * Math.log(d2) - (d1 + d2) * Math.log(d1 * f + d2))
+  - Math.log(f) - (lgamma(d1 / 2) + lgamma(d2 / 2) - lgamma((d1 + d2) / 2)));
+function finv(p, d1, d2) { let lo = 0, hi = 1e4; for (let i = 0; i < 120; i++) { const m = (lo + hi) / 2; if (1 - fsup(m, d1, d2) < p) lo = m; else hi = m; } return (lo + hi) / 2; }
+
+// ── azar reproducible (solo para lo ilustrativo) ──
+// normal estándar y chi-cuadrada (unidades I a VI)
+function erf(x) { const s = Math.sign(x); x = Math.abs(x); const t = 1 / (1 + 0.3275911 * x);
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return s * y; }
+function ncdf(z) {                                            // Φ(z) con precisión de 1e-12 (serie y fracción continua de la gamma)
+  if (z === 0) return 0.5; const p = gammainc(0.5, z * z / 2) / 2; return z > 0 ? 0.5 + p : 0.5 - p; }
+const npdf = z => Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI);
+function ninv(p) { let lo = -12, hi = 12; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (ncdf(m) < p) lo = m; else hi = m; } return (lo + hi) / 2; }
+function gammainc(a, x) {                                     // P(a, x), gamma incompleta regularizada inferior
+  if (x <= 0) return 0;
+  if (x < a + 1) { let s = 1 / a, d = s, ap = a; for (let n = 0; n < 500; n++) { ap += 1; d *= x / ap; s += d; if (Math.abs(d) < Math.abs(s) * 1e-15) break; }
+    return s * Math.exp(-x + a * Math.log(x) - lgamma(a)); }
+  let b = x + 1 - a, c = 1 / 1e-300, d = 1 / b, h = d;
+  for (let i = 1; i < 500; i++) { const an = -i * (i - a); b += 2; d = an * d + b; if (Math.abs(d) < 1e-300) d = 1e-300; c = b + an / c; if (Math.abs(c) < 1e-300) c = 1e-300; d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 1e-15) break; }
+  return 1 - Math.exp(-x + a * Math.log(x) - lgamma(a)) * h;
+}
+const chicdf = (x, gl) => gammainc(gl / 2, x / 2);
+const chipdf = (x, gl) => x <= 0 ? 0 : Math.exp((gl / 2 - 1) * Math.log(x) - x / 2 - gl / 2 * Math.log(2) - lgamma(gl / 2));
+function chiinv(p, gl) { let lo = 0, hi = gl + 60 * Math.sqrt(2 * gl) + 60; for (let i = 0; i < 120; i++) { const m = (lo + hi) / 2; if (chicdf(m, gl) < p) lo = m; else hi = m; } return (lo + hi) / 2; }
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function normal(rnd) { let u = 0; while (u === 0) u = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rnd()); }
+
+// ── mínimos cuadrados: b = (X′X)⁻¹X′y ──
+function inversa(M) {
+  const n = M.length, A = M.map((r, i) => [...r, ...Array.from({ length: n }, (_, j) => i === j ? 1 : 0)]);
+  for (let c = 0; c < n; c++) {
+    let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]]; const d = A[c][c];
+    for (let j = 0; j < 2 * n; j++) A[c][j] /= d;
+    for (let r = 0; r < n; r++) if (r !== c) { const f = A[r][c]; for (let j = 0; j < 2 * n; j++) A[r][j] -= f * A[c][j]; }
+  }
+  return A.map(r => r.slice(n));
+}
+function mco(cols, y) {
+  const n = y.length, k = cols.length, p = k + 1, X = (i, j) => j === 0 ? 1 : cols[j - 1][i];
+  const A = Array.from({ length: p }, () => new Array(p).fill(0)), v = new Array(p).fill(0);
+  for (let i = 0; i < n; i++) for (let a = 0; a < p; a++) { const xa = X(i, a); v[a] += xa * y[i]; for (let b = 0; b < p; b++) A[a][b] += xa * X(i, b); }
+  const inv = inversa(A), b = inv.map(r => r.reduce((s, ri, j) => s + ri * v[j], 0));
+  const yb = y.reduce((s, t) => s + t, 0) / n; let sce = 0, sct = 0; const yh = [], e = [];
+  for (let i = 0; i < n; i++) { let f = 0; for (let a = 0; a < p; a++) f += b[a] * X(i, a); yh.push(f); e.push(y[i] - f); sce += (y[i] - f) ** 2; sct += (y[i] - yb) ** 2; }
+  const gl = n - k - 1, cme = sce / gl, scr = sct - sce, r2 = k ? scr / sct : 0, r2a = 1 - (1 - r2) * (n - 1) / gl;
+  const ee = b.map((_, a) => Math.sqrt(cme * inv[a][a])), t = b.map((bi, a) => bi / ee[a]);
+  return { b, ee, t, p: t.map(ti => tdos(Math.abs(ti), gl)), sce, scr, sct, r2, r2a, s: Math.sqrt(cme), F: k ? (scr / k) / cme : NaN, gl, k, n, yh, e, yb };
+}
+const media = a => a.reduce((s, v) => s + v, 0) / a.length;
+const desv = a => { const m = media(a); return Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / (a.length - 1)); };
+function correl(a, b) { const ma = media(a), mb = media(b); let sab = 0, saa = 0, sbb = 0; for (let i = 0; i < a.length; i++) { sab += (a[i] - ma) * (b[i] - mb); saa += (a[i] - ma) ** 2; sbb += (b[i] - mb) ** 2; } return sab / Math.sqrt(saa * sbb); }
+
+// ── formato: punto decimal, signo menos tipográfico, espacio antes de % ──
+const f = (x, d = 4) => !isFinite(x) ? "—" : (x < 0 && Math.abs(x) >= 0.5 * 10 ** -d ? MENOS : "") + Math.abs(x).toFixed(d);
+const pct = (x, d = 2) => f(100 * x, d) + NB + "%";
+const miles = x => { const s = Math.round(Math.abs(x)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, NB); return (x < 0 ? MENOS : "") + s; };
+const usd = x => "US$" + NB + miles(x * 1000);              // de miles de US$ a dólares
+const pj = p => p < 0.001 ? "< .001" : p.toFixed(3);        // valor p como lo muestra jamovi
+const pv = p => p < 0.0001 ? "< 0.0001" : f(p, 4);
+const nivel = a => { const s = (100 * a).toFixed(1); return (s.endsWith(".0") ? s.slice(0, -2) : s) + NB + "%"; };
+function sub(base, s) { return `${base}<sub>${s}</sub>`; }
+
+// ── svg ──
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, at = {}, padre) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (padre) padre.appendChild(e); return e; }
+function tx(padre, x, y, s, at = {}) { const t = el("text", { x, y, ...at }, padre); t.textContent = s; return t; }
+function txs(padre, x, y, base, s, at = {}) {             // texto con subíndice: t₀.₉₈;₇₈ como en las láminas
+  const t = el("text", { x, y, ...at }, padre); t.appendChild(document.createTextNode(base));
+  const ts = el("tspan", { dy: 4, "font-size": "0.78em" }, t); ts.textContent = s;
+  const tr = el("tspan", { dy: -4 }, t); tr.textContent = "​"; return t;
+}
+function escala(d0, d1, r0, r1) { const g = v => r0 + (v - d0) * (r1 - r0) / (d1 - d0); g.inv = p => d0 + (p - r0) * (d1 - d0) / (r1 - r0); g.d = [d0, d1]; g.r = [r0, r1]; return g; }
+function marcas(a, b, n = 6) {
+  const paso0 = (b - a) / n, mag = 10 ** Math.floor(Math.log10(paso0)), err = paso0 / mag;
+  const paso = mag * (err >= 7.5 ? 10 : err >= 3.5 ? 5 : err >= 1.5 ? 2 : 1), out = [];
+  for (let v = Math.ceil(a / paso - 1e-9) * paso; v <= b + 1e-9; v += paso) out.push(+v.toFixed(10));
+  return out;
+}
+const fmMarca = v => { const s = Math.abs(v) >= 1000 ? Math.round(v).toString() : (+v.toFixed(4)).toString(); return s.replace("-", MENOS); };
+function ejes(svg, sx, sy, o = {}) {
+  const g = el("g", { class: "eje" }, svg);
+  for (const v of (o.mx || marcas(sx.d[0], sx.d[1], o.nx || 6))) { const x = sx(v); el("line", { x1: x, x2: x, y1: sy.r[0], y2: sy.r[1], class: "rej" }, g); tx(g, x, sy.r[0] + 17, (o.fx || fmMarca)(v), { "text-anchor": "middle" }); }
+  if (!o.sinY) for (const v of (o.my || marcas(sy.d[0], sy.d[1], o.ny || 5))) { const y = sy(v); el("line", { x1: sx.r[0], x2: sx.r[1], y1: y, y2: y, class: "rej" }, g); tx(g, sx.r[0] - 8, y + 4, (o.fy || fmMarca)(v), { "text-anchor": "end" }); }
+  el("line", { x1: sx.r[0], x2: sx.r[1], y1: sy.r[0], y2: sy.r[0] }, g);
+  if (o.tx) tx(g, sx.r[1], sy.r[0] + 36, o.tx, { "text-anchor": "end", "letter-spacing": ".12em" });
+  if (o.ty) tx(g, sx.r[0] - (o.sinY ? 0 : 0), sy.r[1] - 12, o.ty, { "text-anchor": "start", "letter-spacing": ".12em" });
+  return g;
+}
+const LIENZOS = [];
+function lienzo(cont, alto, dibujar) {
+  const svg = el("svg", { role: "img" }); cont.appendChild(svg);
+  const L = { svg, cont, w: 0, h: 0 };
+  L.dibujar = () => {
+    const w = Math.max(260, Math.round(cont.clientWidth)), h = typeof alto === "function" ? alto(w) : alto;
+    L.w = w; L.h = h; svg.setAttribute("viewBox", `0 0 ${w} ${h}`); svg.setAttribute("width", w); svg.setAttribute("height", h);
+    while (svg.firstChild) svg.removeChild(svg.firstChild); dibujar(svg, w, h, L);
+  };
+  LIENZOS.push(L); L.dibujar();
+  let ancho = cont.clientWidth, pend = false;
+  new ResizeObserver(() => { if (Math.abs(cont.clientWidth - ancho) < 1 || pend) return; pend = true; requestAnimationFrame(() => { pend = false; ancho = cont.clientWidth; L.dibujar(); }); }).observe(cont);
+  return L;
+}
+function cercano(L, ev, puntos) {                          // el punto más cercano al toque o al cursor, en píxeles
+  const r = L.svg.getBoundingClientRect(), x = (ev.clientX - r.left) * L.w / r.width, y = (ev.clientY - r.top) * L.h / r.height;
+  let mejor = -1, dm = Infinity; puntos.forEach((p, i) => { const d = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (d < dm) { dm = d; mejor = i; } });
+  return { i: mejor, d: Math.sqrt(dm) };
+}
+// animación de un valor (instantánea con movimiento reducido)
+function animar(desde, hasta, ms, paso, fin) {
+  if (REDUCIDO.matches) { paso(hasta); if (fin) fin(); return; }
+  const t0 = performance.now();
+  const ir = now => { const u = Math.min(1, (now - t0) / ms), e = u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
+    paso(desde.map ? desde.map((d, i) => d + (hasta[i] - d) * e) : desde + (hasta - desde) * e); if (u < 1) requestAnimationFrame(ir); else if (fin) fin(); };
+  requestAnimationFrame(ir);
+}
+const $ = s => document.querySelector(s);
+function salida(id, s) { const o = document.getElementById(id); if (o) o.innerHTML = s; }
+function deslizador(id, cb) { const r = document.getElementById(id); r.addEventListener("input", () => cb(+r.value)); return r; }
+
+// ── fondo: red de partículas tenue (estática con movimiento reducido) ──
+(function fondo() {
+  const c = document.getElementById("fondo"), ctx = c.getContext("2d"); let W, H, P = [];
+  function init() {
+    const dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; c.width = W * dpr; c.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); const n = Math.round(Math.min(64, W * H / 24000)), rnd = mulberry32(7);
+    P = Array.from({ length: n }, () => ({ x: rnd() * W, y: rnd() * H, vx: (rnd() - .5) * .14, vy: (rnd() - .5) * .14 }));
+  }
+  function pinta() {
+    ctx.clearRect(0, 0, W, H);
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+      const d = Math.hypot(P[i].x - P[j].x, P[i].y - P[j].y); if (d < 140) { ctx.strokeStyle = `rgba(161,132,255,${.07 * (1 - d / 140)})`; ctx.beginPath(); ctx.moveTo(P[i].x, P[i].y); ctx.lineTo(P[j].x, P[j].y); ctx.stroke(); }
+    }
+    ctx.fillStyle = "rgba(241,243,250,.18)"; for (const p of P) { ctx.beginPath(); ctx.arc(p.x, p.y, 1, 0, 7); ctx.fill(); }
+  }
+  function mueve() { for (const p of P) { p.x += p.vx; p.y += p.vy; if (p.x < 0) p.x += W; if (p.x > W) p.x -= W; if (p.y < 0) p.y += H; if (p.y > H) p.y -= H; } pinta(); if (!REDUCIDO.matches) requestAnimationFrame(mueve); }
+  init(); pinta(); if (!REDUCIDO.matches) requestAnimationFrame(mueve);
+  let w0 = innerWidth; addEventListener("resize", () => { if (Math.abs(innerWidth - w0) < 40 && P.length) return; w0 = innerWidth; init(); pinta(); });
+})();
+
+// ── láminas de izquierda a derecha: pestañas, flechas, teclado, deslizar y ancla (#e3) ──
+const DECK = (function deck() {
+  const pista = $("#pista"); if (!pista) return null;
+  const L = [...pista.querySelectorAll(".lamina")], tabs = $("#tabs"), prog = $("#progreso");
+  const ant = $("#ant"), sig = $("#sig"), cont = $("#contador");
+  L.forEach((l, i) => {
+    const b = document.createElement("button"); b.className = "tab"; b.type = "button";
+    b.innerHTML = `<b>${String(i).padStart(2, "0")}</b><span>${l.dataset.corto}</span>`; b.addEventListener("click", () => ir(i)); tabs.appendChild(b);
+  });
+  let actual = -1;
+  function ir(i, suave = true) { i = Math.max(0, Math.min(L.length - 1, i)); pista.scrollTo({ left: i * pista.clientWidth, behavior: suave && !REDUCIDO.matches ? "smooth" : "auto" }); }
+  function marcar() {
+    const i = Math.round(pista.scrollLeft / Math.max(1, pista.clientWidth)); if (i === actual) return; actual = i;
+    [...tabs.children].forEach((t, k) => t.classList.toggle("activa", k === i));
+    const t = tabs.children[i]; tabs.scrollTo({ left: t.offsetLeft - tabs.clientWidth / 2 + t.clientWidth / 2, behavior: REDUCIDO.matches ? "auto" : "smooth" });
+    cont.innerHTML = `<b>${String(i).padStart(2, "0")}</b> / ${String(L.length - 1).padStart(2, "0")}`;
+    ant.disabled = i === 0; sig.disabled = i === L.length - 1;
+    ant.querySelector(".t").textContent = i > 0 ? L[i - 1].dataset.corto : "";
+    sig.querySelector(".t").textContent = i < L.length - 1 ? L[i + 1].dataset.corto : "";
+    prog.style.width = (100 * i / (L.length - 1)) + "%";
+    history.replaceState(null, "", "#" + L[i].id);
+  }
+  let reloj; pista.addEventListener("scroll", () => { clearTimeout(reloj); reloj = setTimeout(marcar, 70); }, { passive: true });
+  ant.addEventListener("click", () => ir(actual - 1)); sig.addEventListener("click", () => ir(actual + 1));
+  addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("input,select,textarea,.nodo")) return;
+    if (["ArrowRight", "PageDown"].includes(e.key)) { e.preventDefault(); ir(actual + 1); }
+    if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); ir(actual - 1); }
+  });
+  document.querySelectorAll("[data-ir]").forEach(b => b.addEventListener("click", () => ir(+b.dataset.ir)));
+  addEventListener("resize", () => ir(actual, false));
+  const h = location.hash.slice(1), k = L.findIndex(l => l.id === h);
+  requestAnimationFrame(() => { if (k > 0) ir(k, false); marcar(); });
+  return { ir };
+})();
+
+// ── diagrama de flujo: conexiones punteadas animadas y nodos con detalle ──
+function flujo(cont, detalle, nodos, cons, ancho = 1000, alto = 300) {
+  let selId = nodos[0].id;
+  const sel = id => { selId = id; cont.querySelectorAll(".nodo").forEach(g => g.classList.toggle("sel", g.dataset.id === id)); detalle.innerHTML = nodos.find(n => n.id === id).d; };
+  function dibujar() {
+    cont.innerHTML = "";
+    const angosto = cont.clientWidth < 720;
+    const N = {}, H = 70, W = 320;
+    const pos = angosto ? nodos.map((n, i) => ({ ...n, x: 16, y: 10 + i * (H + 26), w: W, h: H })) : nodos;
+    pos.forEach(n => N[n.id] = n);
+    const vw = angosto ? W + 32 : ancho, vh = angosto ? 10 + nodos.length * (H + 26) : alto;
+    const svg = el("svg", { viewBox: `0 0 ${vw} ${vh}`, role: "group", "aria-label": "Diagrama del proceso" }, cont);
+    const lineas = angosto ? pos.slice(1).map((n, i) => [pos[i].id, n.id]) : cons;
+    lineas.forEach(([a, b], i) => {
+      const A = N[a], B = N[b]; let d;
+      if (angosto) d = `M${A.x + A.w / 2},${A.y + A.h} L${B.x + B.w / 2},${B.y}`;
+      else { const x1 = A.x + A.w, y1 = A.y + A.h / 2, x2 = B.x, y2 = B.y + B.h / 2, mx = (x1 + x2) / 2; d = `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`; }
+      el("path", { d, class: "con" }, svg);
+      if (!REDUCIDO.matches) { const c = el("circle", { r: 2.4, fill: `var(--${B.c})`, opacity: .9 }, svg); el("animateMotion", { dur: "2.8s", repeatCount: "indefinite", path: d, begin: `${(i * .37) % 2.8}s` }, c); }
+    });
+    pos.forEach(n => {
+      const g = el("g", { class: "nodo", tabindex: 0, role: "button", "data-id": n.id, "aria-label": n.t.replace("\n", " ") }, svg);
+      el("rect", { x: n.x, y: n.y, width: n.w, height: n.h, rx: 3, stroke: `var(--${n.c})` }, g);
+      tx(g, n.x + 14, n.y + 20, n.k, { class: "k" });
+      (angosto ? [n.t.replace("\n", " ")] : n.t.split("\n")).forEach((l, j) => tx(g, n.x + 14, n.y + 42 + j * 18, l));
+      g.addEventListener("click", () => sel(n.id)); g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sel(n.id); } });
+    });
+    sel(selId);
+  }
+  dibujar();
+  let w0 = cont.clientWidth; new ResizeObserver(() => { if (Math.abs(cont.clientWidth - w0) < 2) return; w0 = cont.clientWidth; dibujar(); }).observe(cont);
+}
+// una fila de nodos conectados en orden (las páginas sin un diagrama propio)
+function cadena(cont, detalle, nodos) {
+  const n = nodos.length, gap = 18, w = 164, ancho = 20 + n * w + (n - 1) * gap;
+  const pos = nodos.map((nd, i) => ({ ...nd, x: 10 + i * (w + gap), y: 10, w, h: 70 }));
+  flujo(cont, detalle, pos, pos.slice(1).map((nd, i) => [pos[i].id, nd.id]), ancho, 90);
+}
+
+// ── una prueba de hipótesis: la curva bajo H₀, la región de rechazo, los valores críticos, el estadístico y, si se
+//    pide, el área del valor p (páginas 06 a 13) ──
+function prueba(svg, w, h, o) {
+  const mg = w < 520 ? { l: 46, r: 14, t: 34, b: 52 } : { l: 58, r: 20, t: 36, b: 54 };
+  const sx = escala(o.dom[0], o.dom[1], mg.l, w - mg.r), sy = escala(0, o.ymax, h - mg.b, mg.t);
+  const ml = (a, b, n) => Array.from({ length: n + 1 }, (_, k) => { const x = a + (b - a) * k / n; return [x, o.fn(x)]; });
+  const pts = P => P.map(([x, y]) => `${sx(x)},${sy(Math.min(y, o.ymax))}`).join(" ");
+  const zona = (a, b, at) => { a = Math.max(a, o.dom[0]); b = Math.min(b, o.dom[1]); if (b > a) el("polygon", { points: pts([[a, 0], ...ml(a, b, 60), [b, 0]]), ...at }, svg); };
+  ejes(svg, sx, sy, { tx: o.txEje || "", ty: "DENSIDAD", ny: 3 });
+  o.rech.forEach(([a, b]) => zona(a, b, { fill: "var(--rd)", "fill-opacity": .3 }));
+  (o.pval || []).forEach(([a, b]) => zona(a, b, { fill: "var(--am)", "fill-opacity": .45 }));
+  el("polyline", { points: pts(ml(o.dom[0], o.dom[1], 220)), fill: "none", stroke: "var(--cy)", "stroke-width": 2 }, svg);
+  o.crit.forEach(c => { if (c.v < o.dom[0] || c.v > o.dom[1]) return; el("line", { x1: sx(c.v), x2: sx(c.v), y1: sy(0), y2: mg.t + 4, stroke: "var(--rd)", "stroke-dasharray": "4 3" }, svg);
+    txs(svg, sx(c.v), mg.t - 4, c.b, c.s + ` = ${f(c.v, 4)}`, { "text-anchor": "middle", fill: "var(--rd)" }); });
+  const e = Math.max(o.dom[0], Math.min(o.dom[1], o.est)), rech = o.rech.some(([a, b]) => o.est >= a && o.est <= b);
+  el("line", { x1: sx(e), x2: sx(e), y1: sy(0) + 8, y2: sy(Math.min(o.fn(e), o.ymax)) - 10, stroke: "var(--am)", "stroke-width": 2.5 }, svg);
+  el("circle", { cx: sx(e), cy: sy(0), r: 6, fill: rech ? "var(--rd)" : "var(--am)", stroke: "var(--bg)", "stroke-width": 2 }, svg);
+  const der = sx(e) < w * 0.72;
+  tx(svg, sx(e) + (der ? 8 : -8), sy(Math.min(o.fn(e), o.ymax)) - 14, `${o.nom} = ${f(o.est, 4)}`, { fill: "var(--am)", "text-anchor": der ? "start" : "end" });
+  return rech;
+}
+const P4 = p => f(p, 4).replace(/0+$/, "").replace(/\.$/, "");          // 0.96, 0.975 para los subíndices
+
+// ═══ semana 7 · valor p, dos varianzas y dos proporciones ════════════════════════════════════════════
+// Las tres pruebas del PPT 06 con valor p, y las agencias Norte (40; s 920; 16 en mora), Sur (35; s 610; 6 en mora)
+// y Centro (32; s 680) con la prueba F y la prueba Z para dos proporciones.
+const R = REF;
+const alto = w => Math.round(Math.max(260, Math.min(w * (w < 600 ? 0.86 : 0.62), innerHeight - 330)));
+const niv = a => nivel(a);
+const pf = p => p < 0.0001 ? "&lt; 0.0001" : f(p, 4);
+const decide = (p, a) => p < a ? "se rechaza H<sub>0</sub>" : "no se rechaza H<sub>0</sub>";
+
+// ── portada ──
+salida("formula", `valor p = P(un estadístico tan extremo como el observado | H<sub>0</sub> verdadera)`);
+salida("k-f", f(R.fns.p, 4)); salida("k-z", f(R.zns.p, 4));
+
+// ═══ 01 · qué es el valor p ═══
+const E1 = { l: "d", z: 2.51, a: 0.04 };
+function val1() {
+  const z = E1.z, a = E1.a;
+  if (E1.l === "b") return { p: 2 * (1 - ncdf(Math.abs(z))), pv: [[-9, -Math.abs(z)], [Math.abs(z), 9]], rech: [[-9, ninv(a / 2)], [ninv(1 - a / 2), 9]], crit: [{ v: ninv(a / 2), b: "z", s: P4(a / 2) }, { v: ninv(1 - a / 2), b: "z", s: P4(1 - a / 2) }] };
+  if (E1.l === "i") return { p: ncdf(z), pv: [[-9, z]], rech: [[-9, ninv(a)]], crit: [{ v: ninv(a), b: "z", s: P4(a) }] };
+  return { p: 1 - ncdf(z), pv: [[z, 9]], rech: [[ninv(1 - a), 9]], crit: [{ v: ninv(1 - a), b: "z", s: P4(1 - a) }] };
+}
+const g1 = lienzo($("#g1"), alto, (svg, w, h) => { const v = val1(); prueba(svg, w, h, { dom: [-4, 4], ymax: 0.46, fn: npdf, rech: v.rech, pval: v.pv, crit: v.crit, est: E1.z, nom: "Z", txEje: "Z" }); });
+function pinta1() {
+  const v = val1(), cola = { b: "en las dos colas", i: "a la izquierda", d: "a la derecha" }[E1.l];
+  salida("o-z1", f(E1.z, 2)); salida("o-a1", niv(E1.a)); salida("o-p1", pf(v.p)); salida("o-d1", decide(v.p, E1.a));
+  salida("l1", `El área ámbar ${cola} del estadístico es el valor p: ${pf(v.p)}. Si H<sub>0</sub> fuera verdadera, un estadístico así de extremo aparecería ${v.p < 0.01 ? "menos de una vez en cien" : `unas ${Math.round(100 * v.p)} veces en cien`}. `
+    + (v.p < E1.a ? `Como p &lt; α = ${niv(E1.a)}, se rechaza H<sub>0</sub>.` : `Como p ≥ α = ${niv(E1.a)}, no se rechaza H<sub>0</sub>.`) + " El valor p es el nivel de significancia más bajo con el que estos datos rechazarían H<sub>0</sub>.");
+  g1.dibujar();
+}
+deslizador("z1", v => { E1.z = v; pinta1(); }); deslizador("a1", v => { E1.a = v; pinta1(); });
+$("#seg1").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; E1.l = b.dataset.l;
+  $("#seg1").querySelectorAll("button").forEach(x => x.classList.toggle("activo", x === b)); pinta1(); });
+pinta1();
+
+// ═══ 02 · los tres ejemplos ═══
+const EJ = {
+  t: { tit: "t CON 39 GL · EL TICKET", h: "μ &gt; 4 250", nom: "t", est: R.ej.t.est, a: 0.04, fn: x => tpdf(x, 39), dom: [-4, 4.2], ymax: 0.46,
+       rech: [[R.ej.t.c, 99]], crit: [{ v: R.ej.t.c, b: "t", s: "0.96; 39" }], pv: [[R.ej.t.est, 99]], p: R.ej.t.p,
+       frase: "el saldo promedio de los créditos nuevos es mayor que 4 250 soles" },
+  z: { tit: "NORMAL ESTÁNDAR · LA MORA", h: "π &lt; 0.20", nom: "Z", est: R.ej.z.est, a: 0.06, fn: npdf, dom: [-4, 4], ymax: 0.46,
+       rech: [[-99, R.ej.z.c]], crit: [{ v: R.ej.z.c, b: "z", s: "0.06" }], pv: [[-99, R.ej.z.est]], p: R.ej.z.p,
+       frase: "la mora de los créditos nuevos es menor al 20 %" },
+  c: { tit: "CHI-CUADRADA CON 39 GL · LA DISPERSIÓN", h: "σ² ≠ 780²", nom: "χ²", est: R.ej.c.est, a: 0.05, fn: x => chipdf(x, 39), dom: [10, 85], ymax: 0.058,
+       rech: [[0, R.ej.c.ci], [R.ej.c.cs, 999]], crit: [{ v: R.ej.c.ci, b: "χ²", s: "0.025; 39" }, { v: R.ej.c.cs, b: "χ²", s: "0.975; 39" }],
+       pv: [[R.ej.c.est, 999], [0, R.ej.c.espejo]], p: R.ej.c.p, frase: "la varianza de los saldos de los créditos nuevos cambió respecto de la cartera anterior" },
+};
+let E2 = "t";
+const g2 = lienzo($("#g2"), alto, (svg, w, h) => { const q = EJ[E2]; prueba(svg, w, h, { dom: q.dom, ymax: q.ymax, fn: q.fn, rech: q.rech, pval: q.pv, crit: q.crit, est: q.est, nom: q.nom, txEje: q.nom }); });
+function pinta2() {
+  const q = EJ[E2], r = q.p < q.a;
+  salida("t2", q.tit); salida("o-h2", "H<sub>1</sub>: " + q.h); salida("o-e2", `${q.nom} = ${f(q.est, 4)}`);
+  salida("o-r2", q.crit.map(c => `${c.b}<sub>${c.s}</sub> = ${f(c.v, 4)}`).join(" · ")); salida("o-p2", `${f(q.p, 4)} · ${niv(q.a)}`); salida("o-d2", decide(q.p, q.a));
+  salida("l2", `<p>Con un nivel de significancia del ${niv(q.a)}, ${r ? "existe" : "no existe"} evidencia estadística suficiente para afirmar que ${q.frase}.</p>`
+    + `<p>El estadístico ${r ? "cae" : "no cae"} en la región de rechazo y el valor p, ${f(q.p, 4)}, es ${r ? "menor" : "mayor"} que α. Los dos caminos dan la misma decisión.`
+    + (E2 === "c" ? " En una prueba bilateral, el valor p suma las dos colas: el doble de la cola más pequeña." : "") + "</p>");
+  g2.dibujar();
+}
+$("#seg2").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; E2 = b.dataset.e;
+  $("#seg2").querySelectorAll("button").forEach(x => x.classList.toggle("activo", x === b)); pinta2(); });
+pinta2();
+
+// ═══ 03 · dos varianzas ═══
+const AG = R.ag, PAR = { ns: ["Norte", "Sur"], cs: ["Centro", "Sur"] }, E3 = { p: "ns", a: 0.05 };
+function val3() {
+  const [a, b] = PAR[E3.p], A = AG[a], B = AG[b], g1 = A.n - 1, g2 = B.n - 1, F = A.s ** 2 / B.s ** 2;
+  const ci = finv(E3.a / 2, g1, g2), cs = finv(1 - E3.a / 2, g1, g2), cola = 1 - fsup(F, g1, g2), p = 2 * Math.min(cola, 1 - cola);
+  const esp = cola > 0.5 ? finv(1 - cola, g1, g2) : finv(1 - cola, g1, g2);
+  return { a, b, g1, g2, F, ci, cs, p, esp };
+}
+const g3 = lienzo($("#g3"), alto, (svg, w, h) => { const q = val3();
+  prueba(svg, w, h, { dom: [0, 3.2], ymax: 1.5, fn: x => fpdf(x, q.g1, q.g2), rech: [[0, q.ci], [q.cs, 99]], pval: q.F >= 1 ? [[q.F, 99], [0, q.esp]] : [[0, q.F], [q.esp, 99]],
+    crit: [{ v: q.ci, b: "F", s: `${P4(E3.a / 2)}; ${q.g1}; ${q.g2}` }, { v: q.cs, b: "F", s: `${P4(1 - E3.a / 2)}; ${q.g1}; ${q.g2}` }], est: q.F, nom: "F", txEje: "F" }); });
+function pinta3() {
+  const q = val3(), r = q.p < E3.a;
+  salida("t3", `F CON ${q.g1} Y ${q.g2} GL · ${q.a.toUpperCase()} (1) Y ${q.b.toUpperCase()} (2)`);
+  salida("o-a3", niv(E3.a)); salida("o-e3", f(q.F, 4)); salida("o-r3", `F &lt; ${f(q.ci, 4)} o F &gt; ${f(q.cs, 4)}`);
+  salida("o-p3", f(q.p, 4)); salida("o-d3", r ? "t de Welch" : "t de Student");
+  salida("l3", `Con un nivel de significancia del ${niv(E3.a)}, ${r ? "existe" : "no existe"} evidencia estadística suficiente para afirmar que la varianza de los saldos difiere entre la agencia ${q.a} y la agencia ${q.b}. `
+    + (r ? "Por eso sus promedios se comparan con la t de Welch." : "Por eso sus promedios se comparan con la t de Student, con la varianza agrupada."));
+  g3.dibujar();
+}
+deslizador("a3", v => { E3.a = v; pinta3(); });
+$("#seg3").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; E3.p = b.dataset.p;
+  $("#seg3").querySelectorAll("button").forEach(x => x.classList.toggle("activo", x === b)); pinta3(); });
+pinta3();
+
+// ═══ 04 · dos proporciones ═══
+const E4 = { x: 16, a: 0.05 }, N1 = 40, N2 = 35, X2 = 6;
+function val4() { const p1 = E4.x / N1, p2 = X2 / N2, pb = (E4.x + X2) / (N1 + N2), ee = Math.sqrt(pb * (1 - pb) * (1 / N1 + 1 / N2)), z = (p1 - p2) / ee; return { p1, p2, pb, ee, z, p: 2 * (1 - ncdf(Math.abs(z))) }; }
+const g4 = lienzo($("#g4"), alto, (svg, w, h) => { const q = val4(), zi = ninv(E4.a / 2), zs = ninv(1 - E4.a / 2);
+  prueba(svg, w, h, { dom: [-4, 4], ymax: 0.46, fn: npdf, rech: [[-9, zi], [zs, 9]], pval: [[-9, -Math.abs(q.z)], [Math.abs(q.z), 9]],
+    crit: [{ v: zi, b: "z", s: P4(E4.a / 2) }, { v: zs, b: "z", s: P4(1 - E4.a / 2) }], est: q.z, nom: "Z", txEje: "Z" }); });
+function pinta4() {
+  const q = val4(), r = q.p < E4.a, ilus = E4.x !== 16;
+  salida("lx4", "Créditos en mora del Norte (de 40)" + (ilus ? ' <span class="ilus">ilustrativo</span>' : ""));
+  salida("o-x4", String(E4.x)); salida("o-a4", niv(E4.a)); salida("o-p4", `${f(q.p1, 4)} · ${f(q.p2, 4)} · ${f(q.pb, 4)}`);
+  salida("o-e4", f(q.z, 4)); salida("o-v4", f(q.p, 4)); salida("o-d4", decide(q.p, E4.a));
+  salida("l4", `Con un nivel de significancia del ${niv(E4.a)}, ${r ? "existe" : "no existe"} evidencia estadística suficiente para afirmar que la proporción de créditos en mora difiere entre la agencia Norte y la agencia Sur.`
+    + (r && q.z > 0 ? " Como Z es positivo, la mora es mayor en el Norte." : ""));
+  g4.dibujar();
+}
+deslizador("x4", v => { E4.x = v; pinta4(); }); deslizador("a4", v => { E4.a = v; pinta4(); });
+pinta4();
+
+// ═══ 05 · qué es y qué no es ═══
+const MOD = ["Verdadero", "Falso"];
+const PREG = [
+  ["El valor p es la probabilidad de que H<sub>0</sub> sea verdadera.", 1, "El valor p se calcula suponiendo que H<sub>0</sub> es verdadera. No es la probabilidad de H<sub>0</sub>."],
+  ["Si p &lt; α, se rechaza H<sub>0</sub>.", 0, "Es la regla de decisión con el valor p."],
+  ["Un valor p de 0.0165 indica que las varianzas del Norte y del Sur son muy distintas.", 1, "El valor p no mide el tamaño de la diferencia. Indica qué tan compatible es la muestra con H<sub>0</sub>. El tamaño lo muestra el intervalo de confianza."],
+  ["Con la misma muestra, un valor p de 0.03 lleva a rechazar H<sub>0</sub> con α = 5 %, pero no con α = 1 %.", 0, "La decisión depende de α, que se fija antes de ver los datos."],
+  ["Si p = 0.3463, queda demostrado que la mora sigue en 20 %.", 1, "No rechazar H<sub>0</sub> no la demuestra: solo indica que no hay evidencia suficiente para afirmar H<sub>1</sub>."],
+  ["La decisión con el valor p y la decisión con la región crítica siempre coinciden.", 0, "Son dos caminos para la misma decisión: p &lt; α ocurre justo cuando el estadístico cae en la región de rechazo."],
+];
+const RES5 = PREG.map(() => null);
+$("#quiz").innerHTML = PREG.map(([t], i) => `<div class="q" id="q${i}"><div class="num">${String(i + 1).padStart(2, "0")}</div><p>${t}</p>`
+  + `<div class="opc">${MOD.map((m, j) => `<button type="button" data-i="${i}" data-j="${j}">${m}</button>`).join("")}</div><p class="fb" id="fb${i}" hidden></p></div>`).join("");
+$("#quiz").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const i = +b.dataset.i, j = +b.dataset.j, ok = j === PREG[i][1], q = $("#q" + i);
+  q.querySelectorAll("button").forEach(x => x.classList.remove("ok", "no"));
+  b.classList.add(ok ? "ok" : "no"); if (!ok) q.querySelector(`button[data-j="${PREG[i][1]}"]`).classList.add("ok");
+  q.classList.toggle("bien", ok); q.classList.toggle("mal", !ok);
+  const fb = $("#fb" + i); fb.hidden = false; fb.innerHTML = (ok ? "Correcto. " : `Es ${MOD[PREG[i][1]].toLowerCase()}. `) + PREG[i][2];
+  RES5[i] = ok; pinta5();
+});
+function pinta5() {
+  const r = RES5.filter(v => v !== null).length, b = RES5.filter(v => v).length;
+  salida("l5", r ? `Respondiste ${r} de ${PREG.length}: ${b} ${b === 1 ? "correcta" : "correctas"}. jamovi escribe «&lt; .001» cuando el valor p es menor que una milésima: se lee «menor que 0.001», nunca «igual a cero».`
+    : "Decide si cada afirmación es verdadera o falsa.");
+}
+pinta5();
+
+// ═══ síntesis ═══
+const NODOS = [
+  { id: "p", c: "am", k: "VALOR P", t: "Otra forma de\ndecir la decisión", q: "¿Qué tan raro sería el resultado si H₀ fuera verdadera?", r: `En el ticket, p = ${f(R.ej.t.p, 4)} &lt; 4 %: se rechaza H₀.` },
+  { id: "f1", c: "rd", k: "F NORTE Y SUR", t: "Varianzas\ndistintas", q: "¿El Norte es igual de homogéneo que el Sur?", r: `No: F = ${f(R.fns.F, 4)}, p = ${f(R.fns.p, 4)}. Sus promedios van con Welch.` },
+  { id: "f2", c: "gr", k: "F CENTRO Y SUR", t: "No se rechaza\nla igualdad", q: "¿El Centro es igual de homogéneo que el Sur?", r: `No se rechaza H₀: F = ${f(R.fcs.F, 4)}, p = ${f(R.fcs.p, 4)}. Sus promedios van con Student.` },
+  { id: "z", c: "rd", k: "DOS PROPORCIONES", t: "Z con p̄", q: "¿La mora difiere entre el Norte y el Sur?", r: `Sí: Z = ${f(R.zns.z, 4)}, p = ${f(R.zns.p, 4)}. La mora es mayor en el Norte.` },
+];
+cadena($("#flujo"), $("#detalle"), NODOS.map(n => ({ ...n, d: `<div class="cap">${n.k}</div><p class="q">${n.q}</p><p class="r">${n.r}</p>` })));
+$("#sintesis").innerHTML = NODOS.map(n => `<div><div class="cap">${n.k}</div><p class="q">${n.q}</p><p class="r">${n.r}</p></div>`).join("");
+
+</script>
+</body>
+</html>
