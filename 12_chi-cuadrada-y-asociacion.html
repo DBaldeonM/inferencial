@@ -87,7 +87,8 @@ button{font:inherit}
 .autor .rol{font-size:14.5px;color:var(--tx2)}
 .tesis{font-size:var(--fs-lead);max-width:640px;margin:0 0 26px;color:var(--tx)}
 .formula{display:inline-block;font-family:var(--mono);font-weight:300;font-size:clamp(14px,1.55vw,19px);border:1px solid var(--l2);
-  border-radius:3px;background:var(--panel);padding:14px 18px;max-width:100%;overflow-x:auto;white-space:nowrap}
+  border-radius:3px;background:var(--panel);padding:14px 18px;max-width:100%;overflow-x:auto;white-space:normal;line-height:1.75}
+.formula .f{white-space:nowrap}   /* una fórmula no se parte; entre fórmulas, sí (antes quedaban cortadas a la derecha) */
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .kpi{position:relative;border:1px solid var(--l1);border-radius:3px;background:rgba(8,10,19,.85);padding:20px 20px 18px}
 .kpi .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:clamp(30px,3.4vw,46px);font-weight:300;margin:10px 0 4px;white-space:nowrap;line-height:1.05}
@@ -274,7 +275,7 @@ svg .lbl{fill:var(--tx)}
     <div>
       <div class="cap">UNIDAD VI · SEMANA 12</div>
       <h1>Chi-cuadrada y medidas de asociación</h1>
-      <div class="autor"><span class="nombre">Mg. Dante Reynaldo Baldeon Molleda</span><span class="rol">Principal Data Scientist · Docente de Estadística Inferencial, Universidad ESAN</span></div>
+      <div class="autor"><span class="nombre">Mg. Dante Reynaldo Baldeon Molleda</span><span class="rol">Principal Data Scientist · Lead Advanced Analytics &amp; AI</span></div>
       <p class="tesis">La prueba chi-cuadrada indica si hay evidencia de asociación entre dos variables cualitativas. Phi, V de Cramér y Gamma indican qué tan intensa es la asociación observada.</p>
       <div class="formula" id="formula"></div>
       <div><button class="btn gr empezar" data-ir="1">Empezar →</button></div>
@@ -399,7 +400,7 @@ svg .lbl{fill:var(--tx)}
     <div class="flujo" id="flujo"></div>
     <div class="panel detalle" id="detalle" aria-live="polite"></div>
     <div class="sintesis" id="sintesis"></div>
-    <p class="nota" style="margin-top:22px">Elaborado por Mg. Dante Reynaldo Baldeon Molleda · Principal Data Scientist · Docente de Estadística Inferencial, Universidad ESAN · 2026-2. Caso Financiera Cumbre del Sur S.A.C. del curso.</p>
+    <p class="nota" style="margin-top:22px">Elaborado por Mg. Dante Reynaldo Baldeon Molleda · Principal Data Scientist · Lead Advanced Analytics &amp; AI · Estadística Inferencial, Universidad ESAN · 2026-2. Caso Financiera Cumbre del Sur S.A.C. del curso.</p>
   </div>
 </section>
 
@@ -535,8 +536,26 @@ function ejes(svg, sx, sy, o = {}) {
   if (!o.sinY) for (const v of (o.my || marcas(sy.d[0], sy.d[1], o.ny || 5))) { const y = sy(v); el("line", { x1: sx.r[0], x2: sx.r[1], y1: y, y2: y, class: "rej" }, g); tx(g, sx.r[0] - 8, y + 4, (o.fy || fmMarca)(v), { "text-anchor": "end" }); }
   el("line", { x1: sx.r[0], x2: sx.r[1], y1: sy.r[0], y2: sy.r[0] }, g);
   if (o.tx) tx(g, sx.r[1], sy.r[0] + 36, o.tx, { "text-anchor": "end", "letter-spacing": ".12em" });
-  if (o.ty) tx(g, sx.r[0] - (o.sinY ? 0 : 0), sy.r[1] - 12, o.ty, { "text-anchor": "start", "letter-spacing": ".12em" });
+  if (o.ty) tx(g, sx.r[0] - (o.sinY ? 0 : 0), sy.r[1] - 12, o.ty, { "text-anchor": "start", "letter-spacing": ".12em", class: "ty" });
   return g;
+}
+// un rótulo que se sale del lienzo por un costado se corre hacia adentro (sobre todo en el celular)
+function adentro(svg, w) {
+  for (const t of svg.querySelectorAll("text")) {
+    if (t.hasAttribute("transform")) continue;
+    let b; try { b = t.getBBox(); } catch (e) { continue; }
+    if (!b.width) continue;
+    const dx = b.x < 2 ? 2 - b.x : b.x + b.width > w - 2 ? w - 2 - (b.x + b.width) : 0;
+    if (dx) t.setAttribute("transform", `translate(${dx.toFixed(1)},0)`);
+  }
+  // el nombre del eje vertical cede su lugar si choca con un rótulo del gráfico (pasa en el celular)
+  const ty = svg.querySelector("text.ty"); if (!ty) return;
+  const a = ty.getBoundingClientRect();
+  for (const t of svg.querySelectorAll("text")) {
+    if (t === ty || !t.textContent.trim()) continue;
+    const c = t.getBoundingClientRect();
+    if (Math.min(a.right, c.right) - Math.max(a.left, c.left) > 2 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 2) { ty.setAttribute("visibility", "hidden"); return; }
+  }
 }
 const LIENZOS = [];
 function lienzo(cont, alto, dibujar) {
@@ -545,7 +564,7 @@ function lienzo(cont, alto, dibujar) {
   L.dibujar = () => {
     const w = Math.max(260, Math.round(cont.clientWidth)), h = typeof alto === "function" ? alto(w) : alto;
     L.w = w; L.h = h; svg.setAttribute("viewBox", `0 0 ${w} ${h}`); svg.setAttribute("width", w); svg.setAttribute("height", h);
-    while (svg.firstChild) svg.removeChild(svg.firstChild); dibujar(svg, w, h, L);
+    while (svg.firstChild) svg.removeChild(svg.firstChild); dibujar(svg, w, h, L); adentro(svg, w);
   };
   LIENZOS.push(L); L.dibujar();
   let ancho = cont.clientWidth, pend = false;
@@ -672,12 +691,14 @@ function prueba(svg, w, h, o) {
   const ml = (a, b, n) => Array.from({ length: n + 1 }, (_, k) => { const x = a + (b - a) * k / n; return [x, o.fn(x)]; });
   const pts = P => P.map(([x, y]) => `${sx(x)},${sy(Math.min(y, o.ymax))}`).join(" ");
   const zona = (a, b, at) => { a = Math.max(a, o.dom[0]); b = Math.min(b, o.dom[1]); if (b > a) el("polygon", { points: pts([[a, 0], ...ml(a, b, 60), [b, 0]]), ...at }, svg); };
-  ejes(svg, sx, sy, { tx: o.txEje || "", ty: "DENSIDAD", ny: 3 });
+  ejes(svg, sx, sy, { tx: o.txEje || "", ty: "", ny: 3 });
+  tx(svg, mg.l, mg.t - 22, "DENSIDAD", { "letter-spacing": ".12em" });     // más arriba que los rótulos de los valores críticos
   o.rech.forEach(([a, b]) => zona(a, b, { fill: "var(--rd)", "fill-opacity": .3 }));
   (o.pval || []).forEach(([a, b]) => zona(a, b, { fill: "var(--am)", "fill-opacity": .45 }));
   el("polyline", { points: pts(ml(o.dom[0], o.dom[1], 220)), fill: "none", stroke: "var(--cy)", "stroke-width": 2 }, svg);
   o.crit.forEach(c => { if (c.v < o.dom[0] || c.v > o.dom[1]) return; el("line", { x1: sx(c.v), x2: sx(c.v), y1: sy(0), y2: mg.t + 4, stroke: "var(--rd)", "stroke-dasharray": "4 3" }, svg);
-    txs(svg, sx(c.v), mg.t - 4, c.b, c.s + ` = ${f(c.v, 4)}`, { "text-anchor": "middle", fill: "var(--rd)" }); });
+    if (w < 520 && o.crit.length > 1) tx(svg, sx(c.v), mg.t - 4, f(c.v, 4), { "text-anchor": "middle", fill: "var(--rd)" });   // en el celular, solo el número
+    else txs(svg, sx(c.v), mg.t - 4, c.b, c.s + ` = ${f(c.v, 4)}`, { "text-anchor": "middle", fill: "var(--rd)" }); });
   const e = Math.max(o.dom[0], Math.min(o.dom[1], o.est)), rech = o.rech.some(([a, b]) => o.est >= a && o.est <= b);
   el("line", { x1: sx(e), x2: sx(e), y1: sy(0) + 8, y2: sy(Math.min(o.fn(e), o.ymax)) - 10, stroke: "var(--am)", "stroke-width": 2.5 }, svg);
   el("circle", { cx: sx(e), cy: sy(0), r: 6, fill: rech ? "var(--rd)" : "var(--am)", stroke: "var(--bg)", "stroke-width": 2 }, svg);
@@ -743,7 +764,7 @@ function celda(svg, x, y, w, h, at, alTocar, etiqueta) {
 }
 
 // ── portada ──
-salida("formula", "χ² = ΣΣ (O − E)² / E · φ = √(χ² / n) · γ = (P − Q) / (P + Q)");
+salida("formula", ["χ² = ΣΣ (O − E)² / E", "φ = √(χ² / n)", "γ = (P − Q) / (P + Q)"].map(x => `<span class="f">${x}</span>`).join(" · "));
 salida("k-chi", f(QB.x, 2)); salida("k-phi", f(QA.phi, 2)); salida("k-g", f(G0.g, 2));
 
 // ═══ 01 · las frecuencias esperadas ═══
