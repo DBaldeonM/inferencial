@@ -708,6 +708,25 @@ function kruskal(G) {                             // H corregido por empates, co
   return { H: H0 / C, Hsin: H0, R, r, gl: G.length - 1, p: 1 - chicdf(H0 / C, G.length - 1) };
 }
 
+// ── preguntas de opción (01, 04, 09, 14 y 15): una tarjeta por situación y la respuesta explicada al elegir ──
+function cuestionario(cont, lect, opciones, preguntas, guia, cierre) {
+  const res = preguntas.map(() => null);
+  cont.innerHTML = preguntas.map(([t], i) => `<div class="q"><div class="num">${String(i + 1).padStart(2, "0")}</div><p>${t}</p>`
+    + `<div class="opc">${opciones.map((m, j) => `<button type="button" data-i="${i}" data-j="${j}">${m}</button>`).join("")}</div><p class="fb" hidden></p></div>`).join("");
+  const pinta = () => { const r = res.filter(v => v !== null).length, b = res.filter(v => v).length;
+    lect.innerHTML = r ? `Respondiste ${r} de ${preguntas.length}: ${b} ${b === 1 ? "correcta" : "correctas"}. ${cierre}` : guia; };
+  cont.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const i = +b.dataset.i, j = +b.dataset.j, k = preguntas[i][1], ok = j === k, q = b.closest(".q");
+    q.querySelectorAll("button").forEach(x => x.classList.remove("ok", "no"));
+    b.classList.add(ok ? "ok" : "no"); if (!ok) q.querySelector(`button[data-j="${k}"]`).classList.add("ok");
+    q.classList.toggle("bien", ok); q.classList.toggle("mal", !ok);
+    const fb = q.querySelector(".fb"); fb.hidden = false; fb.innerHTML = (ok ? "Correcto. " : `Respuesta: ${opciones[k]}. `) + preguntas[i][2];
+    res[i] = ok; pinta();
+  });
+  pinta();
+}
+
 // ═══ semana 10 · pruebas no paramétricas: Wilcoxon para una muestra y U de Mann-Whitney ════════════
 // Bases: tiempo de desembolso de 12 créditos de Este (días) y recomendación de 0 a 10 (Este 12, Norte 10).
 const R = REF, DES = DATA.dias, EST = DATA.este, NOR = DATA.norte;

@@ -426,9 +426,18 @@ svg .lbl{fill:var(--tx)}
   </div>
 </section>
 
+<section class="lamina" id="e6" data-corto="¿Qué número?">
+  <div class="dentro">
+    <div class="cab"><span class="n">06</span><h2>¿Qué resultado responde?</h2>
+      <p class="frase">Cada pregunta de la gerencia se responde con un resultado distinto de la regresión.</p></div>
+    <div class="quiz" id="quiz"></div>
+    <p class="lectura" id="lq" style="margin-top:18px"></p>
+  </div>
+</section>
+
 <section class="lamina" id="cierre" data-corto="Síntesis">
   <div class="dentro">
-    <div class="cab"><span class="n">06</span><h2>Qué pregunta responde cada componente</h2>
+    <div class="cab"><span class="n">07</span><h2>Qué pregunta responde cada componente</h2>
       <p class="frase">Toca un nodo para ver su pregunta y su resultado en el caso.</p></div>
     <div class="flujo" id="flujo"></div>
     <div class="panel detalle" id="detalle" aria-live="polite"></div>
@@ -764,6 +773,25 @@ function kruskal(G) {                             // H corregido por empates, co
   return { H: H0 / C, Hsin: H0, R, r, gl: G.length - 1, p: 1 - chicdf(H0 / C, G.length - 1) };
 }
 
+// ── preguntas de opción (01, 04, 09, 14 y 15): una tarjeta por situación y la respuesta explicada al elegir ──
+function cuestionario(cont, lect, opciones, preguntas, guia, cierre) {
+  const res = preguntas.map(() => null);
+  cont.innerHTML = preguntas.map(([t], i) => `<div class="q"><div class="num">${String(i + 1).padStart(2, "0")}</div><p>${t}</p>`
+    + `<div class="opc">${opciones.map((m, j) => `<button type="button" data-i="${i}" data-j="${j}">${m}</button>`).join("")}</div><p class="fb" hidden></p></div>`).join("");
+  const pinta = () => { const r = res.filter(v => v !== null).length, b = res.filter(v => v).length;
+    lect.innerHTML = r ? `Respondiste ${r} de ${preguntas.length}: ${b} ${b === 1 ? "correcta" : "correctas"}. ${cierre}` : guia; };
+  cont.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const i = +b.dataset.i, j = +b.dataset.j, k = preguntas[i][1], ok = j === k, q = b.closest(".q");
+    q.querySelectorAll("button").forEach(x => x.classList.remove("ok", "no"));
+    b.classList.add(ok ? "ok" : "no"); if (!ok) q.querySelector(`button[data-j="${k}"]`).classList.add("ok");
+    q.classList.toggle("bien", ok); q.classList.toggle("mal", !ok);
+    const fb = q.querySelector(".fb"); fb.hidden = false; fb.innerHTML = (ok ? "Correcto. " : `Respuesta: ${opciones[k]}. `) + preguntas[i][2];
+    res[i] = ok; pinta();
+  });
+  pinta();
+}
+
 // ═══ semana 14 · regresión lineal simple ═══════════════════════════════════════════════════════════
 const X = DATA.area, Y = DATA.precio, ID = DATA.id, N = X.length, R = REF;
 const B0 = R.b0, B1 = R.b1, GL = N - 2;
@@ -1025,6 +1053,17 @@ $("#sintesis").innerHTML = [
   ["LA PRUEBA t", "¿Hay evidencia de que el área explica el precio en la población?", `Sí: t = ${f(R.t)}, con α = 4 %.`],
   ["EL INTERVALO DE β₁", "¿Entre qué valores se estima el cambio promedio por m²?", `Entre ${f(R.ic[0], 2)} y ${f(R.ic[1], 2)} miles de US$, con 94 % de confianza.`],
 ].map(([c, q, r]) => `<div><div class="cap">${c}</div><p class="q">${q}</p><p class="r">${r}</p></div>`).join("");
+
+// ═══ 06 · qué resultado responde ═══
+cuestionario($("#quiz"), $("#lq"), ["b<sub>0</sub>", "b<sub>1</sub>", "R²", "La prueba t de β<sub>1</sub>", "El intervalo de β<sub>1</sub>"], [
+  ["¿Cuánto aumenta, en promedio, el precio por cada m² adicional?", 1, `b<sub>1</sub> = ${f(B1)}: por cada metro cuadrado adicional, se espera que el precio aumente, en promedio, ${f(B1)} miles de US$.`],
+  ["¿Qué porcentaje de la variabilidad de los precios explica el área?", 2, `R² = ${f(R.r2)}: el modelo explica el ${pct(R.r2)} de la variabilidad observada en los precios.`],
+  ["¿El área es una variable significativa para explicar el precio?", 3, `La prueba t contrasta H<sub>0</sub>: β<sub>1</sub> = 0. En el caso, t = ${f(R.t, 2)} y se rechaza H<sub>0</sub> con α = 4&nbsp;%.`],
+  ["¿Entre qué valores está el aumento promedio del precio por m² en la población?", 4, `Con un nivel de confianza del 94&nbsp;%, se estima que el aumento promedio por m² está entre ${f(R.ic[0], 2)} y ${f(R.ic[1], 2)} miles de US$.`],
+  ["¿Cuál sería el precio estimado de un departamento de 0 m²?", 0, `b<sub>0</sub> = ${f(B0)} es el valor de la recta en x = 0. No tiene sentido en este caso y está lejos de los datos (de ${R.xmin} a ${R.xmax} m²): por eso no se interpreta.`],
+  ["¿Qué tan bien se ajusta la recta a los precios observados?", 2, `El R² mide la proporción de la variabilidad que explica la recta: ${pct(R.r2)}.`],
+], "Elige qué resultado responde cada pregunta de la gerencia.",
+   "Cada pregunta tiene su resultado: b<sub>1</sub> para el cambio promedio, R² para el ajuste, la t para la significancia y el intervalo para el rango de β<sub>1</sub>.");
 
 </script>
 </body>

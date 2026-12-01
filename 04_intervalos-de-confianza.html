@@ -430,9 +430,18 @@ svg .lbl{fill:var(--tx)}
   </div>
 </section>
 
+<section class="lamina" id="e7" data-corto="¿Qué intervalo?">
+  <div class="dentro">
+    <div class="cab"><span class="n">07</span><h2>¿Qué intervalo corresponde?</h2>
+      <p class="frase">Primero se identifica el parámetro: una media, una proporción o una varianza. Para la media, si σ es conocida se usa z; si no, t.</p></div>
+    <div class="quiz" id="quiz"></div>
+    <p class="lectura" id="lq" style="margin-top:18px"></p>
+  </div>
+</section>
+
 <section class="lamina" id="cierre" data-corto="Síntesis">
   <div class="dentro">
-    <div class="cab"><span class="n">07</span><h2>Qué pregunta responde cada herramienta</h2>
+    <div class="cab"><span class="n">08</span><h2>Qué pregunta responde cada herramienta</h2>
       <p class="frase">Toca un nodo para ver su pregunta y su resultado en el caso.</p></div>
     <div class="flujo" id="flujo"></div>
     <div class="panel detalle" id="detalle" aria-live="polite"></div>
@@ -768,6 +777,25 @@ function kruskal(G) {                             // H corregido por empates, co
   return { H: H0 / C, Hsin: H0, R, r, gl: G.length - 1, p: 1 - chicdf(H0 / C, G.length - 1) };
 }
 
+// ── preguntas de opción (01, 04, 09, 14 y 15): una tarjeta por situación y la respuesta explicada al elegir ──
+function cuestionario(cont, lect, opciones, preguntas, guia, cierre) {
+  const res = preguntas.map(() => null);
+  cont.innerHTML = preguntas.map(([t], i) => `<div class="q"><div class="num">${String(i + 1).padStart(2, "0")}</div><p>${t}</p>`
+    + `<div class="opc">${opciones.map((m, j) => `<button type="button" data-i="${i}" data-j="${j}">${m}</button>`).join("")}</div><p class="fb" hidden></p></div>`).join("");
+  const pinta = () => { const r = res.filter(v => v !== null).length, b = res.filter(v => v).length;
+    lect.innerHTML = r ? `Respondiste ${r} de ${preguntas.length}: ${b} ${b === 1 ? "correcta" : "correctas"}. ${cierre}` : guia; };
+  cont.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const i = +b.dataset.i, j = +b.dataset.j, k = preguntas[i][1], ok = j === k, q = b.closest(".q");
+    q.querySelectorAll("button").forEach(x => x.classList.remove("ok", "no"));
+    b.classList.add(ok ? "ok" : "no"); if (!ok) q.querySelector(`button[data-j="${k}"]`).classList.add("ok");
+    q.classList.toggle("bien", ok); q.classList.toggle("mal", !ok);
+    const fb = q.querySelector(".fb"); fb.hidden = false; fb.innerHTML = (ok ? "Correcto. " : `Respuesta: ${opciones[k]}. `) + preguntas[i][2];
+    res[i] = ok; pinta();
+  });
+  pinta();
+}
+
 // ═══ semana 4 · inferencia estadística e intervalos de confianza ═════════════════════════════════════
 // Piloto de 45 créditos de consumo de una cartera de 12 400: x̄ = 4 250 soles, s = 780 soles, 9 en mora.
 const R = REF, N = R.n, XB = R.xb, S_ = R.s, PH = R.ph;
@@ -967,6 +995,17 @@ const NODOS = [
 ];
 cadena($("#flujo"), $("#detalle"), NODOS.map(n => ({ ...n, d: `<div class="cap">${n.k}</div><p class="q">${n.q}</p><p class="r">${n.r}</p>` })));
 $("#sintesis").innerHTML = NODOS.map(n => `<div><div class="cap">${n.k}</div><p class="q">${n.q}</p><p class="r">${n.r}</p></div>`).join("");
+
+// ═══ 07 · qué intervalo corresponde ═══
+cuestionario($("#quiz"), $("#lq"), ["Media con z", "Media con t", "Proporción", "Varianza"], [
+  ["Se estima el saldo promedio de la cartera con 45 créditos. No se conoce la desviación estándar de la población.", 1, "El parámetro es μ y σ es desconocida: se usa s, y el valor crítico sale de la t con n − 1 = 44 grados de libertad."],
+  ["Se estima la proporción de créditos en mora con 120 créditos revisados.", 2, "El parámetro es π. Primero se verifica que n·p̂ ≥ 5 y n·(1 − p̂) ≥ 5, y después se usa z."],
+  ["Se estima qué tan dispersos son los saldos, con 25 créditos.", 3, "El parámetro es σ². Se usa la chi-cuadrada con n − 1 = 24 grados de libertad, y el intervalo no queda centrado en s²."],
+  ["Se estima el tiempo promedio de desembolso. Por estudios anteriores se sabe que σ = 1.5 días.", 0, "El parámetro es μ y σ es conocida: el valor crítico sale de la normal estándar."],
+  ["Se estima el porcentaje de clientes que recomiendan la financiera, con una encuesta a 200 clientes.", 2, "Un porcentaje es una proporción: el parámetro es π y se usa z, si se cumple la condición."],
+  ["Se estima la desviación estándar del tiempo de espera, con 30 clientes.", 3, "Se construye el intervalo de σ² con la chi-cuadrada y se saca la raíz de sus dos límites."],
+], "Elige el intervalo de cada situación. Antes, identifica el parámetro.",
+   "Primero se identifica el parámetro. Para la media, después se mira si σ es conocida.");
 
 </script>
 </body>
