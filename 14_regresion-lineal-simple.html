@@ -162,7 +162,7 @@ input[type=range]:disabled{opacity:.3}
   border:1px dashed var(--tx2);border-radius:2px;padding:1px 7px;vertical-align:middle;margin-left:6px}
 .ilus[hidden]{display:none}
 .nota{font-size:14px;color:var(--tx2);margin:12px 0 0;line-height:1.55}
-/* hipótesis con llave dibujada en SVG: la llave mide lo mismo que las dos filas */
+/* hipótesis con llave dibujada en SVG: la llave tiene la altura de las dos filas */
 .hip{display:flex;align-items:stretch;gap:12px;font-family:var(--mono);font-size:15.5px;margin:0 0 18px}
 .hip .llave{position:relative;width:12px;flex:none}
 .hip .llave svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -290,7 +290,7 @@ svg .lbl{fill:var(--tx)}
         <span><i style="background:var(--gr)"></i>resultado</span>
         <span><i style="background:var(--rd)"></i>error y rechazo</span>
       </div>
-      <p class="nota">Inmobiliaria Valle Sereno S.A.C.: 80 departamentos de Lima Moderna. Lo marcado como <span class="ilus" style="margin:0">ilustrativo</span> no sale de la base. Avanza con las flechas, el teclado o deslizando.</p>
+      <p class="nota">Inmobiliaria Valle Sereno S.A.C.: 80 departamentos de Lima Moderna. Los elementos marcados como <span class="ilus" style="margin:0">ilustrativo</span> no provienen de la base. Avanza con las flechas, el teclado o deslizando.</p>
     </div>
   </div>
 </section>
@@ -351,7 +351,7 @@ svg .lbl{fill:var(--tx)}
 <section class="lamina" id="e3" data-corto="SCT = SCR + SCE">
   <div class="dentro">
     <div class="cab"><span class="n">03</span><h2>La variabilidad en dos partes</h2>
-      <p class="frase">Lo que un precio se aleja del promedio se divide en lo que explica la recta y lo que queda como error: SCT = SCR + SCE.</p></div>
+      <p class="frase">La distancia de cada precio al promedio se divide en una parte explicada por la recta y otra no explicada, el error: SCT = SCR + SCE.</p></div>
     <div class="grid">
       <div class="panel"><h3>UN DEPARTAMENTO, TRES DISTANCIAS</h3><div class="chart" id="g3"></div>
         <div class="botones"><button class="btn chico" id="ant3" aria-label="Departamento anterior">◀</button><button class="btn chico" id="sig3" aria-label="Departamento siguiente">▶</button><span class="nota" style="margin:9px 0 0 6px">Toca un punto para elegir otro departamento.</span></div>
@@ -581,7 +581,7 @@ function ejes(svg, sx, sy, o = {}) {
   if (o.ty) tx(g, sx.r[0] - (o.sinY ? 0 : 0), sy.r[1] - 12, o.ty, { "text-anchor": "start", "letter-spacing": ".12em", class: "ty" });
   return g;
 }
-// un rótulo que se sale del lienzo por un costado se corre hacia adentro (sobre todo en el celular)
+// un rótulo que sale del lienzo por un costado se desplaza hacia adentro (sobre todo en el celular)
 function adentro(svg, w) {
   for (const t of svg.querySelectorAll("text")) {
     if (t.hasAttribute("transform")) continue;
@@ -1049,7 +1049,7 @@ flujo($("#flujo"), $("#detalle"), [
 $("#sintesis").innerHTML = [
   ["LA RECTA DE MÍNIMOS CUADRADOS", "¿Qué recta resume mejor la nube de puntos?", `ŷ = ${f(B0)} + ${f(B1)}x, con la menor SCE.`],
   ["LA PENDIENTE b₁", "¿Cuánto cambia, en promedio, el precio por cada m² adicional?", `${f(B1)} miles de US$ (${usd(B1)}).`],
-  ["EL R²", "¿Qué porcentaje de la variabilidad observada de los precios explica el área?", `${pct(R.r2)}; el resto no lo explica el modelo.`],
+  ["EL R²", "¿Qué porcentaje de la variabilidad observada de los precios explica el área?", `${pct(R.r2)}; el resto es variación que el modelo no explica.`],
   ["LA PRUEBA t", "¿Hay evidencia de que el área explica el precio en la población?", `Sí: t = ${f(R.t)}, con α = 4 %.`],
   ["EL INTERVALO DE β₁", "¿Entre qué valores se estima el cambio promedio por m²?", `Entre ${f(R.ic[0], 2)} y ${f(R.ic[1], 2)} miles de US$, con 94 % de confianza.`],
 ].map(([c, q, r]) => `<div><div class="cap">${c}</div><p class="q">${q}</p><p class="r">${r}</p></div>`).join("");

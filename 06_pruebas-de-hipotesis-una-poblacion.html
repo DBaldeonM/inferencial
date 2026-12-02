@@ -162,7 +162,7 @@ input[type=range]:disabled{opacity:.3}
   border:1px dashed var(--tx2);border-radius:2px;padding:1px 7px;vertical-align:middle;margin-left:6px}
 .ilus[hidden]{display:none}
 .nota{font-size:14px;color:var(--tx2);margin:12px 0 0;line-height:1.55}
-/* hipótesis con llave dibujada en SVG: la llave mide lo mismo que las dos filas */
+/* hipótesis con llave dibujada en SVG: la llave tiene la altura de las dos filas */
 .hip{display:flex;align-items:stretch;gap:12px;font-family:var(--mono);font-size:15.5px;margin:0 0 18px}
 .hip .llave{position:relative;width:12px;flex:none}
 .hip .llave svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -285,12 +285,12 @@ svg .lbl{fill:var(--tx)}
       </div>
       <div class="leyenda" aria-label="Código de color">
         <span><i style="background:var(--cy)"></i>la distribución bajo H<sub>0</sub></span>
-        <span><i style="background:var(--am)"></i>lo que se mueve y el estadístico</span>
+        <span><i style="background:var(--am)"></i>los controles y el estadístico</span>
         <span><i style="background:var(--vi)"></i>la realidad hipotética</span>
         <span><i style="background:var(--gr)"></i>la decisión</span>
         <span><i style="background:var(--rd)"></i>la región de rechazo y α</span>
       </div>
-      <p class="nota">Financiera Cumbre del Sur S.A.C.: 40 créditos nuevos frente a la cartera del semestre anterior. Lo marcado como <span class="ilus" style="margin:0">ilustrativo</span> es un valor hipotético. Avanza con las flechas, el teclado o deslizando.</p>
+      <p class="nota">Financiera Cumbre del Sur S.A.C.: 40 créditos nuevos frente a la cartera del semestre anterior. Los elementos marcados como <span class="ilus" style="margin:0">ilustrativo</span> corresponden a valores hipotéticos. Avanza con las flechas, el teclado o deslizando.</p>
     </div>
   </div>
 </section>
@@ -369,7 +369,7 @@ svg .lbl{fill:var(--tx)}
 <section class="lamina" id="e4" data-corto="Proporción">
   <div class="dentro">
     <div class="cab"><span class="n">04</span><h2>¿Bajó la mora?</h2>
-      <p class="frase">El error estándar se arma con la proporción de la hipótesis, π<sub>0</sub>, y no con la de la muestra.</p></div>
+      <p class="frase">El error estándar se calcula con la proporción de la hipótesis, π<sub>0</sub>, y no con la de la muestra.</p></div>
     <div class="grid">
       <div class="panel"><h3>Z BAJO H<sub>0</sub>: π = 0.20 · H<sub>1</sub>: π &lt; 0.20</h3><div class="chart" id="g4"></div></div>
       <div class="col">
@@ -566,7 +566,7 @@ function ejes(svg, sx, sy, o = {}) {
   if (o.ty) tx(g, sx.r[0] - (o.sinY ? 0 : 0), sy.r[1] - 12, o.ty, { "text-anchor": "start", "letter-spacing": ".12em", class: "ty" });
   return g;
 }
-// un rótulo que se sale del lienzo por un costado se corre hacia adentro (sobre todo en el celular)
+// un rótulo que sale del lienzo por un costado se desplaza hacia adentro (sobre todo en el celular)
 function adentro(svg, w) {
   for (const t of svg.querySelectorAll("text")) {
     if (t.hasAttribute("transform")) continue;
@@ -813,7 +813,7 @@ function pinta1() {
   salida("o-c1", miles(c) + NB + "soles"); salida("o-b1", `${f(b, 4)} · ${f(1 - b, 4)}`);
   salida("l1", E1.m === MU0 ? `Si el ticket no subió, la prueba rechaza H<sub>0</sub> por error el ${niv(E1.a)} de las veces: ese es α, el error tipo I.`
     : `Si el ticket promedio real fuera ${miles(E1.m)} soles, la prueba lo detectaría con probabilidad ${f(1 - b, 4)}. El error tipo II, no detectar la subida, tiene probabilidad β = ${f(b, 4)}. `
-      + "Si se baja α, β crece. Con más créditos, los dos errores se achican.");
+      + "Si α disminuye, β aumenta. Con más créditos, los dos errores disminuyen.");
   g1.dibujar();
 }
 deslizador("a1", v => { E1.a = v; pinta1(); }); deslizador("m1", v => { E1.m = v; pinta1(); }); deslizador("n1", v => { E1.n = v; pinta1(); });
@@ -833,7 +833,7 @@ function pinta2() {
   const r = reg2(); g2.dibujar();
   salida("o-a2", niv(E2.a)); salida("o-z2", f(E2.z, 2)); salida("o-r2", r.txt); salida("o-d2", rech2 ? "se rechaza H<sub>0</sub>" : "no se rechaza H<sub>0</sub>");
   const lado = { b: "en las dos colas, con α/2 en cada una", i: "solo en la cola izquierda, con α entero", d: "solo en la cola derecha, con α entero" }[E2.l];
-  salida("l2", `Con esta alternativa se rechaza ${lado}. El estadístico ${f(E2.z, 2)} ${rech2 ? "cae en la región de rechazo, así que se rechaza H<sub>0</sub>" : "no cae en la región de rechazo, así que no se rechaza H<sub>0</sub>"}.`
+  salida("l2", `Con esta alternativa se rechaza ${lado}. El estadístico ${f(E2.z, 2)} ${rech2 ? "cae en la región de rechazo. Por ello, se rechaza H<sub>0</sub>" : "no cae en la región de rechazo. Por ello, no se rechaza H<sub>0</sub>"}.`
     + (E2.l === "b" && !rech2 && Math.abs(E2.z) > ninv(1 - E2.a) ? " Con una alternativa unilateral se habría rechazado: por eso H<sub>1</sub> se plantea antes de ver los datos." : ""));
 }
 deslizador("a2", v => { E2.a = v; pinta2(); }); deslizador("z2", v => { E2.z = v; pinta2(); });
@@ -855,7 +855,7 @@ function pinta3() {
   salida("o-e3", `${E3.d === "z" ? "Z" : "t"} = ${f(q.e, 4)}`); salida("o-c3", `${E3.d === "z" ? "z" : "t"}<sub>${E3.d === "z" ? P4(1 - E3.a) : P4(1 - E3.a) + "; 39"}</sub> = ${f(q.c, 4)}`);
   salida("o-d3", rech3 ? "se rechaza H<sub>0</sub>" : "no se rechaza H<sub>0</sub>");
   salida("l3", `Con un nivel de significancia del ${niv(E3.a)}, ${rech3 ? "existe" : "no existe"} evidencia estadística suficiente para afirmar que el saldo promedio de los créditos nuevos es mayor que 4 250 soles.`
-    + (E3.d === "z" ? " La prueba Z supone σ = 780, el valor de la cartera anterior. La prueba de varianza mostrará que ese supuesto ya no vale." : ""));
+    + (E3.d === "z" ? " La prueba Z supone σ = 780, el valor de la cartera anterior. La prueba de varianza mostrará que ese supuesto deja de ser válido." : ""));
 }
 deslizador("a3", v => { E3.a = v; pinta3(); }); deslizador("x3", v => { E3.x = v; pinta3(); });
 $("#seg3").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; E3.d = b.dataset.d;
@@ -912,7 +912,7 @@ $("#quiz").addEventListener("click", e => {
 function pinta6() {
   const r = RES6.filter(v => v !== null).length, b = RES6.filter(v => v).length;
   salida("l6", r ? `Respondiste ${r} de ${PREG.length}: ${b} ${b === 1 ? "correcta" : "correctas"}. La decisión siempre se escribe con la frase completa: «Con un nivel de significancia del …, existe (o no existe) evidencia estadística suficiente para afirmar que…».`
-    : "Compara cada estadístico con su región de rechazo. Mira primero el sentido de H<sub>1</sub>.");
+    : "Compara cada estadístico con su región de rechazo. Revisa primero el sentido de H<sub>1</sub>.");
 }
 pinta6();
 

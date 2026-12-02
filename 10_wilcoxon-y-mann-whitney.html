@@ -162,7 +162,7 @@ input[type=range]:disabled{opacity:.3}
   border:1px dashed var(--tx2);border-radius:2px;padding:1px 7px;vertical-align:middle;margin-left:6px}
 .ilus[hidden]{display:none}
 .nota{font-size:14px;color:var(--tx2);margin:12px 0 0;line-height:1.55}
-/* hipótesis con llave dibujada en SVG: la llave mide lo mismo que las dos filas */
+/* hipótesis con llave dibujada en SVG: la llave tiene la altura de las dos filas */
 .hip{display:flex;align-items:stretch;gap:12px;font-family:var(--mono);font-size:15.5px;margin:0 0 18px}
 .hip .llave{position:relative;width:12px;flex:none}
 .hip .llave svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -285,11 +285,11 @@ svg .lbl{fill:var(--tx)}
       </div>
       <div class="leyenda" aria-label="Código de color">
         <span><i style="background:var(--cy)"></i>los datos</span>
-        <span><i style="background:var(--am)"></i>lo que se mueve y el estadístico</span>
+        <span><i style="background:var(--am)"></i>los controles y el estadístico</span>
         <span><i style="background:var(--gr)"></i>rangos positivos y la decisión</span>
         <span><i style="background:var(--rd)"></i>rangos negativos y la región de rechazo</span>
       </div>
-      <p class="nota">Financiera Cumbre del Sur S.A.C.: bases «tiempo de desembolso Este» y «recomendacion Norte y Este». Lo marcado como <span class="ilus" style="margin:0">ilustrativo</span> es un escenario hipotético. Avanza con las flechas, el teclado o deslizando.</p>
+      <p class="nota">Financiera Cumbre del Sur S.A.C.: bases «tiempo de desembolso Este» y «recomendacion Norte y Este». Los elementos marcados como <span class="ilus" style="margin:0">ilustrativo</span> corresponden a escenarios hipotéticos. Avanza con las flechas, el teclado o deslizando.</p>
     </div>
   </div>
 </section>
@@ -297,7 +297,7 @@ svg .lbl{fill:var(--tx)}
 <section class="lamina" id="e1" data-corto="Por qué rangos">
   <div class="dentro">
     <div class="cab"><span class="n">01</span><h2>La mediana resiste, el promedio no</h2>
-      <p class="frase">Un crédito tardó 18.2 días. Muévelo: el promedio lo sigue y la mediana casi no cambia. Su rango tampoco cambia, porque sigue siendo el mayor.</p></div>
+      <p class="frase">Un crédito tardó 18.2 días. Al mover ese valor, el promedio se desplaza con él y la mediana casi no cambia. Su rango se mantiene, porque sigue siendo el mayor.</p></div>
     <div class="grid">
       <div class="panel"><h3>DÍAS HASTA EL DESEMBOLSO · 12 CRÉDITOS DE ESTE</h3><div class="chart" id="g1"></div></div>
       <div class="col">
@@ -309,7 +309,7 @@ svg .lbl{fill:var(--tx)}
           <div class="dato"><span>Su rango</span><span class="c-cy">12 de 12</span></div>
         </div>
         <p class="lectura" id="l1"></p>
-        <p class="nota">Las tres señales para dejar la prueba paramétrica: la escala es ordinal, la normalidad se rechaza, o la muestra es chica y no se puede verificar la normalidad.</p>
+        <p class="nota">Las tres señales para dejar la prueba paramétrica: la escala es ordinal, la normalidad se rechaza, o la muestra es pequeña y no permite verificar la normalidad.</p>
       </div>
     </div>
   </div>
@@ -516,7 +516,7 @@ function ejes(svg, sx, sy, o = {}) {
   if (o.ty) tx(g, sx.r[0] - (o.sinY ? 0 : 0), sy.r[1] - 12, o.ty, { "text-anchor": "start", "letter-spacing": ".12em", class: "ty" });
   return g;
 }
-// un rótulo que se sale del lienzo por un costado se corre hacia adentro (sobre todo en el celular)
+// un rótulo que sale del lienzo por un costado se desplaza hacia adentro (sobre todo en el celular)
 function adentro(svg, w) {
   for (const t of svg.querySelectorAll("text")) {
     if (t.hasAttribute("transform")) continue;
@@ -847,7 +847,7 @@ pinta4();
 // ═══ síntesis ═══
 const W0 = wilcoxonW(DES.map(x => x - 5)), U0 = mannWhitney(EST, NOR);
 const NODOS = [
-  { id: "r", c: "cy", k: "RANGOS", t: "La mediana\nresiste", q: "¿Por qué no la prueba paramétrica?", r: "Por la escala ordinal, por la normalidad rechazada o por una muestra muy chica." },
+  { id: "r", c: "cy", k: "RANGOS", t: "La mediana\nresiste", q: "¿Por qué no la prueba paramétrica?", r: "Por la escala ordinal, por la normalidad rechazada o por una muestra muy pequeña." },
   { id: "w", c: "gr", k: "WILCOXON", t: "Una mediana\ncontra un valor", q: "¿La mediana del desembolso en Este supera los 5 días?", r: `Sí: W = ${f(W0.W, 0)}, Z = ${f(W0.Z, 2)}, p = ${f(1 - ncdf(W0.Z), 3)}, con α = 4 %.` },
   { id: "u", c: "gr", k: "MANN-WHITNEY", t: "Dos grupos\nindependientes", q: "¿En Este recomiendan menos que en Norte?", r: `Sí: U = ${f(U0.U, 1)}, Z = ${f(U0.Z, 2)}, p = ${f(ncdf(U0.Z), 3)}, con α = 6 %.` },
 ];

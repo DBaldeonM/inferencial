@@ -162,7 +162,7 @@ input[type=range]:disabled{opacity:.3}
   border:1px dashed var(--tx2);border-radius:2px;padding:1px 7px;vertical-align:middle;margin-left:6px}
 .ilus[hidden]{display:none}
 .nota{font-size:14px;color:var(--tx2);margin:12px 0 0;line-height:1.55}
-/* hipótesis con llave dibujada en SVG: la llave mide lo mismo que las dos filas */
+/* hipótesis con llave dibujada en SVG: la llave tiene la altura de las dos filas */
 .hip{display:flex;align-items:stretch;gap:12px;font-family:var(--mono);font-size:15.5px;margin:0 0 18px}
 .hip .llave{position:relative;width:12px;flex:none}
 .hip .llave svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -272,7 +272,7 @@ svg .lbl{fill:var(--tx)}
       <div class="cap">UNIDAD II · SEMANA 4</div>
       <h1>Intervalos de confianza</h1>
       <div class="autor"><span class="nombre">Mg. Dante Reynaldo Baldeon Molleda</span><span class="rol">Principal Data Scientist · Lead Advanced Analytics &amp; AI</span></div>
-      <p class="tesis">Con 45 créditos revisados se estima lo que pasa en una cartera de 12 400. Un intervalo de confianza dice entre qué valores está el parámetro y con qué nivel de confianza se afirma.</p>
+      <p class="tesis">Con 45 créditos revisados se estiman los parámetros de una cartera de 12 400 créditos. Un intervalo de confianza indica entre qué valores se encuentra el parámetro y con qué nivel de confianza se afirma.</p>
       <div class="formula" id="formula"></div>
       <div><button class="btn gr empezar" data-ir="1">Empezar →</button></div>
     </div>
@@ -285,12 +285,12 @@ svg .lbl{fill:var(--tx)}
       </div>
       <div class="leyenda" aria-label="Código de color">
         <span><i style="background:var(--cy)"></i>los datos de la muestra</span>
-        <span><i style="background:var(--am)"></i>lo que se mueve</span>
+        <span><i style="background:var(--am)"></i>los controles</span>
         <span><i style="background:var(--vi)"></i>simulación</span>
         <span><i style="background:var(--gr)"></i>el intervalo</span>
-        <span><i style="background:var(--rd)"></i>lo que el intervalo no contiene</span>
+        <span><i style="background:var(--rd)"></i>los valores fuera del intervalo</span>
       </div>
-      <p class="nota">Financiera Cumbre del Sur S.A.C.: piloto de 45 créditos de consumo. Lo marcado como <span class="ilus" style="margin:0">ilustrativo</span> es una simulación o un valor hipotético. Avanza con las flechas, el teclado o deslizando.</p>
+      <p class="nota">Financiera Cumbre del Sur S.A.C.: piloto de 45 créditos de consumo. Los elementos marcados como <span class="ilus" style="margin:0">ilustrativo</span> corresponden a simulaciones o a valores hipotéticos. Avanza con las flechas, el teclado o deslizando.</p>
     </div>
   </div>
 </section>
@@ -340,7 +340,7 @@ svg .lbl{fill:var(--tx)}
 <section class="lamina" id="e3" data-corto="IC de la media">
   <div class="dentro">
     <div class="cab"><span class="n">03</span><h2>El intervalo para la media</h2>
-      <p class="frase">Estimador ± valor crítico × error estándar. Con σ desconocida, el valor crítico sale de la t con n − 1 grados de libertad.</p></div>
+      <p class="frase">Estimador ± valor crítico × error estándar. Con σ desconocida, el valor crítico se obtiene de la t con n − 1 grados de libertad.</p></div>
     <div class="grid">
       <div class="panel"><h3>EL SALDO PROMEDIO DE LA CARTERA · SOLES</h3><div class="chart" id="g3"></div></div>
       <div class="col">
@@ -585,7 +585,7 @@ function ejes(svg, sx, sy, o = {}) {
   if (o.ty) tx(g, sx.r[0] - (o.sinY ? 0 : 0), sy.r[1] - 12, o.ty, { "text-anchor": "start", "letter-spacing": ".12em", class: "ty" });
   return g;
 }
-// un rótulo que se sale del lienzo por un costado se corre hacia adentro (sobre todo en el celular)
+// un rótulo que sale del lienzo por un costado se desplaza hacia adentro (sobre todo en el celular)
 function adentro(svg, w) {
   for (const t of svg.querySelectorAll("text")) {
     if (t.hasAttribute("transform")) continue;
@@ -998,14 +998,14 @@ $("#sintesis").innerHTML = NODOS.map(n => `<div><div class="cap">${n.k}</div><p 
 
 // ═══ 07 · qué intervalo corresponde ═══
 cuestionario($("#quiz"), $("#lq"), ["Media con z", "Media con t", "Proporción", "Varianza"], [
-  ["Se estima el saldo promedio de la cartera con 45 créditos. No se conoce la desviación estándar de la población.", 1, "El parámetro es μ y σ es desconocida: se usa s, y el valor crítico sale de la t con n − 1 = 44 grados de libertad."],
+  ["Se estima el saldo promedio de la cartera con 45 créditos. No se conoce la desviación estándar de la población.", 1, "El parámetro es μ y σ es desconocida: se usa s, y el valor crítico se obtiene de la t con n − 1 = 44 grados de libertad."],
   ["Se estima la proporción de créditos en mora con 120 créditos revisados.", 2, "El parámetro es π. Primero se verifica que n·p̂ ≥ 5 y n·(1 − p̂) ≥ 5, y después se usa z."],
   ["Se estima qué tan dispersos son los saldos, con 25 créditos.", 3, "El parámetro es σ². Se usa la chi-cuadrada con n − 1 = 24 grados de libertad, y el intervalo no queda centrado en s²."],
-  ["Se estima el tiempo promedio de desembolso. Por estudios anteriores se sabe que σ = 1.5 días.", 0, "El parámetro es μ y σ es conocida: el valor crítico sale de la normal estándar."],
+  ["Se estima el tiempo promedio de desembolso. Por estudios anteriores se sabe que σ = 1.5 días.", 0, "El parámetro es μ y σ es conocida: el valor crítico se obtiene de la normal estándar."],
   ["Se estima el porcentaje de clientes que recomiendan la financiera, con una encuesta a 200 clientes.", 2, "Un porcentaje es una proporción: el parámetro es π y se usa z, si se cumple la condición."],
   ["Se estima la desviación estándar del tiempo de espera, con 30 clientes.", 3, "Se construye el intervalo de σ² con la chi-cuadrada y se saca la raíz de sus dos límites."],
 ], "Elige el intervalo de cada situación. Antes, identifica el parámetro.",
-   "Primero se identifica el parámetro. Para la media, después se mira si σ es conocida.");
+   "Primero se identifica el parámetro. Para la media, después se verifica si σ es conocida.");
 
 </script>
 </body>

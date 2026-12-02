@@ -162,7 +162,7 @@ input[type=range]:disabled{opacity:.3}
   border:1px dashed var(--tx2);border-radius:2px;padding:1px 7px;vertical-align:middle;margin-left:6px}
 .ilus[hidden]{display:none}
 .nota{font-size:14px;color:var(--tx2);margin:12px 0 0;line-height:1.55}
-/* hipótesis con llave dibujada en SVG: la llave mide lo mismo que las dos filas */
+/* hipótesis con llave dibujada en SVG: la llave tiene la altura de las dos filas */
 .hip{display:flex;align-items:stretch;gap:12px;font-family:var(--mono);font-size:15.5px;margin:0 0 18px}
 .hip .llave{position:relative;width:12px;flex:none}
 .hip .llave svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -290,14 +290,14 @@ svg .lbl{fill:var(--tx)}
         <span><i style="background:var(--gr)"></i>resultado y efecto positivo</span>
         <span><i style="background:var(--rd)"></i>error, rechazo y efecto negativo</span>
       </div>
-      <p class="nota">Los mismos 80 departamentos de la semana 14, ahora con cinco variables. Lo marcado como <span class="ilus" style="margin:0">ilustrativo</span> no sale de la base. Avanza con las flechas, el teclado o deslizando.</p>
+      <p class="nota">Los mismos 80 departamentos de la semana 14, ahora con cinco variables. Los elementos marcados como <span class="ilus" style="margin:0">ilustrativo</span> no provienen de la base. Avanza con las flechas, el teclado o deslizando.</p>
     </div>
   </div>
 </section>
 
 <section class="lamina" id="e1" data-corto="Residuos">
   <div class="dentro">
-    <div class="cab"><span class="n">01</span><h2>Lo que el área no explica</h2>
+    <div class="cab"><span class="n">01</span><h2>La variación no explicada por el área</h2>
       <p class="frase">Cada punto es un residuo de la recta del área. Ordénalos por la antigüedad del edificio y aparece un patrón.</p></div>
     <div class="grid">
       <div class="panel"><h3>RESIDUOS DE LA RECTA DEL ÁREA</h3><div class="chart" id="g1"><div class="tip" id="tip1" hidden></div></div></div>
@@ -346,7 +346,7 @@ svg .lbl{fill:var(--tx)}
 <section class="lamina" id="e3" data-corto="Prueba F">
   <div class="dentro">
     <div class="cab"><span class="n">03</span><h2>La prueba global</h2>
-      <p class="frase">La F de Fisher compara lo que explica el modelo con lo que no explica: ¿al menos una de las cinco variables sirve?</p></div>
+      <p class="frase">La F de Fisher compara la variación explicada por el modelo con la no explicada: ¿al menos una de las cinco variables es significativa?</p></div>
     <div class="grid">
       <div class="panel"><h3>DISTRIBUCIÓN F CON 5 Y 74 GL</h3><div class="chart" id="g3"></div></div>
       <div class="col">
@@ -447,7 +447,7 @@ svg .lbl{fill:var(--tx)}
 <section class="lamina" id="e7" data-corto="¿Qué herramienta?">
   <div class="dentro">
     <div class="cab"><span class="n">07</span><h2>¿Qué herramienta responde?</h2>
-      <p class="frase">La prueba F mira el modelo completo y cada t mira una variable con las demás constantes. El R² ajustado compara modelos y el estimador estandarizado compara efectos.</p></div>
+      <p class="frase">La prueba F evalúa el modelo completo y cada t evalúa una variable con las demás constantes. El R² ajustado compara modelos y el estimador estandarizado compara efectos.</p></div>
     <div class="quiz" id="quiz"></div>
     <p class="lectura" id="lq" style="margin-top:18px"></p>
   </div>
@@ -599,7 +599,7 @@ function ejes(svg, sx, sy, o = {}) {
   if (o.ty) tx(g, sx.r[0] - (o.sinY ? 0 : 0), sy.r[1] - 12, o.ty, { "text-anchor": "start", "letter-spacing": ".12em", class: "ty" });
   return g;
 }
-// un rótulo que se sale del lienzo por un costado se corre hacia adentro (sobre todo en el celular)
+// un rótulo que sale del lienzo por un costado se desplaza hacia adentro (sobre todo en el celular)
 function adentro(svg, w) {
   for (const t of svg.querySelectorAll("text")) {
     if (t.hasAttribute("transform")) continue;
@@ -835,7 +835,7 @@ const qlbl = q => q.toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
   salida("formula", s + ` <span class="c-tx2" style="font-size:.75em">&nbsp;modelo propuesto</span>`);
   salida("k-r2", pct(R.propuesto.r2)); salida("k-r2a", f(R.propuesto.r2a, 5)); salida("k-s", f(R.propuesto.s, 2)); }
 
-// ═══ 01 · lo que el área no explica ═══
+// ═══ 01 · la variación no explicada por el área ═══
 const SIMP = mco([VK.Area.d], Yp), RES = SIMP.e, TEND = mco([VK.Antiguedad.d], RES);
 const E1 = { u: 0 };
 const RMAX = Math.ceil(Math.max(...RES.map(Math.abs)) / 5) * 5 + 5;
@@ -861,7 +861,7 @@ const ru1 = deslizador("u1", v => { E1.u = v; pinta1(); });
 function pinta1() {
   salida("o-u1", E1.u < 0.03 ? "área" : E1.u > 0.97 ? "antigüedad" : "en transición");
   salida("o-ra", f(correl(RES, VK.Area.d), 4)); salida("o-rt", f(correl(RES, VK.Antiguedad.d), 4));
-  salida("l1", `Contra el área, los residuos no tienen forma. Contra la antigüedad, bajan: los departamentos de edificios más antiguos cuestan menos de lo que estima la recta del área. Por eso la antigüedad entra al modelo múltiple. El modelo simple deja sin explicar el ${pct(1 - R.simple.r2)} de la variabilidad observada del precio.`);
+  salida("l1", `Contra el área, los residuos no tienen forma. Contra la antigüedad, bajan: los departamentos de edificios más antiguos cuestan menos que el precio estimado por la recta del área. Por eso la antigüedad entra al modelo múltiple. El modelo simple deja sin explicar el ${pct(1 - R.simple.r2)} de la variabilidad observada del precio.`);
   g1.dibujar();
 }
 const ir1 = hasta => animar(E1.u, hasta, 1400, v => { E1.u = v; ru1.value = v; pinta1(); });
@@ -1010,7 +1010,7 @@ function pinta5(origen) {
     const ra = `el R² ajustado ${a.r2a >= p.r2a ? "sube" : "baja"} de ${f(p.r2a, 5)} a ${f(a.r2a, 5)}`;
     s = `${mas ? "Al agregar" : "Al retirar"} ${art}, ${r2t} y ${ra}. `
       + (mas ? (a.r2a < p.r2a ? "La variable no compensa la complejidad que agrega." : "La variable aporta capacidad explicativa.")
-             : (a.r2a > p.r2a ? "Sin esa variable, el modelo explica prácticamente lo mismo con una variable menos." : "Esa variable sí aportaba capacidad explicativa."));
+             : (a.r2a > p.r2a ? "Sin esa variable, el modelo explica prácticamente la misma variación con una variable menos." : "Esa variable sí aportaba capacidad explicativa."));
   }
   salida("l5", (s ? s + " " : "") + "Principio de parsimonia: entre modelos con desempeño comparable, se prefiere aquel que utiliza menos variables, siempre que conserve una especificación adecuada.");
   g5.dibujar();
@@ -1086,7 +1086,7 @@ $("#sintesis").innerHTML = [
   ["LOS COEFICIENTES bᵢ", "¿Cuánto cambia, en promedio, el precio por unidad de cada variable, con las demás constantes?", `Área ${f(R.completo.b.Area)}, antigüedad ${f(R.completo.b.Antiguedad)}, áreas comunes ${f(R.completo.b.AreasComunes)} y estacionamientos ${f(R.completo.b.Estacionamientos)} miles de US$.`],
   ["LA PRUEBA F GLOBAL", "¿Al menos una variable es significativa para explicar el precio?", `Sí: F = ${f(R.global.F)}, con α = 2 %.`],
   ["LAS PRUEBAS t", "¿Qué variables son significativas?", "El área, la antigüedad, las áreas comunes y los estacionamientos; el piso no."],
-  ["EL R² AJUSTADO", "¿Qué modelo conviene, entre los que explican casi lo mismo?", `El propuesto, sin el piso: R² ajustado ${f(R.propuesto.r2a, 5)}.`],
+  ["EL R² AJUSTADO", "¿Qué modelo conviene, entre dos que explican casi la misma variación?", `El propuesto, sin el piso: R² ajustado ${f(R.propuesto.r2a, 5)}.`],
   ["EL ESTIMADOR ESTANDARIZADO", "¿Qué variable tiene el efecto más intenso?", `El área (${f(R.propuesto.est.Area, 2)}, muy fuerte).`],
   ["LOS INTERVALOS DE LOS βᵢ", "¿Entre qué valores se estima cada cambio promedio en la población?", "Uno por variable, con 92 % de confianza y las demás constantes."],
 ].map(([c, q, r]) => `<div><div class="cap">${c}</div><p class="q">${q}</p><p class="r">${r}</p></div>`).join("");

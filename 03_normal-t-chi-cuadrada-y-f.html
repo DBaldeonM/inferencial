@@ -162,7 +162,7 @@ input[type=range]:disabled{opacity:.3}
   border:1px dashed var(--tx2);border-radius:2px;padding:1px 7px;vertical-align:middle;margin-left:6px}
 .ilus[hidden]{display:none}
 .nota{font-size:14px;color:var(--tx2);margin:12px 0 0;line-height:1.55}
-/* hipótesis con llave dibujada en SVG: la llave mide lo mismo que las dos filas */
+/* hipótesis con llave dibujada en SVG: la llave tiene la altura de las dos filas */
 .hip{display:flex;align-items:stretch;gap:12px;font-family:var(--mono);font-size:15.5px;margin:0 0 18px}
 .hip .llave{position:relative;width:12px;flex:none}
 .hip .llave svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -280,17 +280,17 @@ svg .lbl{fill:var(--tx)}
       <div class="kpis">
         <div class="kpi panel"><div class="cap">PROMEDIO μ</div><div class="v c-cy">7.2</div><div class="u">días de desembolso</div></div>
         <div class="kpi panel"><div class="cap">DESVIACIÓN σ</div><div class="v c-cy">1.5</div><div class="u">días</div></div>
-        <div class="kpi panel"><div class="cap">PASA DE 9 DÍAS</div><div class="v c-rd" id="k-p9"></div><div class="u">de los desembolsos</div></div>
+        <div class="kpi panel"><div class="cap">SUPERA 9 DÍAS</div><div class="v c-rd" id="k-p9"></div><div class="u">de los desembolsos</div></div>
         <div class="kpi panel"><div class="cap">PERCENTIL 90</div><div class="v c-gr" id="k-p90"></div><div class="u">días: el plazo que se cumple</div></div>
       </div>
       <div class="leyenda" aria-label="Código de color">
         <span><i style="background:var(--cy)"></i>la variable y su modelo</span>
-        <span><i style="background:var(--am)"></i>lo que se mueve</span>
+        <span><i style="background:var(--am)"></i>los controles</span>
         <span><i style="background:var(--vi)"></i>simulación</span>
         <span><i style="background:var(--gr)"></i>resultado</span>
         <span><i style="background:var(--rd)"></i>cola o error</span>
       </div>
-      <p class="nota">Financiera Cumbre del Sur S.A.C.: tiempo de desembolso de un crédito aprobado. Lo marcado como <span class="ilus" style="margin:0">ilustrativo</span> es una simulación. Avanza con las flechas, el teclado o deslizando.</p>
+      <p class="nota">Financiera Cumbre del Sur S.A.C.: tiempo de desembolso de un crédito aprobado. Los elementos marcados como <span class="ilus" style="margin:0">ilustrativo</span> corresponden a simulaciones. Avanza con las flechas, el teclado o deslizando.</p>
     </div>
   </div>
 </section>
@@ -344,7 +344,7 @@ svg .lbl{fill:var(--tx)}
 <section class="lamina" id="e3" data-corto="Problema inverso">
   <div class="dentro">
     <div class="cab"><span class="n">03</span><h2>El problema inverso: a qué promedio llegar</h2>
-      <p class="frase">La gerencia quiere que a lo más el 5 % de los desembolsos pase de 9 días, sin cambiar la desviación estándar. La incógnita es el promedio.</p></div>
+      <p class="frase">La gerencia quiere que a lo más el 5 % de los desembolsos supere los 9 días, sin cambiar la desviación estándar. La incógnita es el promedio.</p></div>
     <div class="grid">
       <div class="panel"><h3>EL PROMEDIO ACTUAL Y EL NUEVO · σ = 1.5</h3><div class="chart" id="g3"></div></div>
       <div class="col">
@@ -566,7 +566,7 @@ function ejes(svg, sx, sy, o = {}) {
   if (o.ty) tx(g, sx.r[0] - (o.sinY ? 0 : 0), sy.r[1] - 12, o.ty, { "text-anchor": "start", "letter-spacing": ".12em", class: "ty" });
   return g;
 }
-// un rótulo que se sale del lienzo por un costado se corre hacia adentro (sobre todo en el celular)
+// un rótulo que sale del lienzo por un costado se desplaza hacia adentro (sobre todo en el celular)
 function adentro(svg, w) {
   for (const t of svg.querySelectorAll("text")) {
     if (t.hasAttribute("transform")) continue;
@@ -843,8 +843,8 @@ const g2 = lienzo($("#g2"), alto, (svg, w, h) => {
 function pinta2() {
   const sd = Math.hypot(E2.sv, E2.st), sm = E2.sv + E2.st, pb = 1 - ncdf((9 - MU) / sd), pm = 1 - ncdf((9 - MU) / sm);
   salida("o-sv2", dias(E2.sv)); salida("o-st2", dias(E2.st)); salida("o-sd2", dias(sd, 4)); salida("o-mal2", dias(sm, 1)); salida("o-p92", `${f(pb, 4)} · ${f(pm, 4)}`);
-  salida("l2", `La varianza del desembolso es ${f(E2.sv, 1)}² + ${f(E2.st, 1)}² = ${f(sd * sd, 2)}, así que su desviación estándar es ${f(sd, 2)} días y no ${f(sm, 1)}. `
-    + `Con la desviación correcta, el ${pct(pb)} de los desembolsos pasa de 9 días. Sumar las desviaciones daría ${pct(pm)}, una cifra equivocada.`);
+  salida("l2", `La varianza del desembolso es ${f(E2.sv, 1)}² + ${f(E2.st, 1)}² = ${f(sd * sd, 2)}. Por ello, su desviación estándar es ${f(sd, 2)} días y no ${f(sm, 1)}. `
+    + `Con la desviación correcta, el ${pct(pb)} de los desembolsos supera los 9 días. Sumar las desviaciones daría ${pct(pm)}, una cifra equivocada.`);
   g2.dibujar();
 }
 deslizador("sv2", v => { E2.sv = v; pinta2(); }); deslizador("st2", v => { E2.st = v; pinta2(); });
@@ -862,13 +862,13 @@ const g3 = lienzo($("#g3"), alto, (svg, w, h) => {
   el("line", { x1: sx(9), x2: sx(9), y1: sy(0), y2: m.t, stroke: "var(--am)", "stroke-dasharray": "4 4" }, svg);
   el("line", { x1: sx(E3.mu), x2: sx(E3.mu), y1: sy(0), y2: sy(dpdf(E3.mu, E3.mu, SG)), stroke: "var(--cy)" }, svg);
   tx(svg, sx(MU) + 6, sy(0.272), "HOY", { fill: "var(--tx2)", "letter-spacing": ".08em", "font-size": 11.5 });
-  tx(svg, sx(9) + 6, m.t + 12, `${pct(1 - ncdf((9 - E3.mu) / SG))} PASA DE 9 DÍAS`, { fill: "var(--rd)", "letter-spacing": ".06em", "font-size": 11.5 });
+  tx(svg, sx(9) + 6, m.t + 12, `${pct(1 - ncdf((9 - E3.mu) / SG))} SUPERA 9 DÍAS`, { fill: "var(--rd)", "letter-spacing": ".06em", "font-size": 11.5 });
 });
 function pinta3() {
   const p = 1 - ncdf((9 - E3.mu) / SG), ok = Math.abs(E3.mu - R.muNueva) < 0.006;
   salida("o-m3", dias(E3.mu, 2)); salida("o-p3", f(p, 4)); salida("o-z3", f(R.z95, 4)); salida("o-mu3", dias(R.muNueva, 4));
-  salida("l3", ok ? `Para que a lo más el 5 % de los desembolsos pase de 9 días, el promedio debe bajar a ${f(R.muNueva, 2)} días. Debe bajar ${f(R.baja, 2)} días, es decir, unas ${f(R.bajaH, 0)} horas, con la misma desviación estándar.`
-    : `Con un promedio de ${f(E3.mu, 2)} días, el ${pct(p)} de los desembolsos pasa de 9 días. La meta es que a lo más pase el 5 %. Mueve el promedio o pulsa «Despejar μ».`);
+  salida("l3", ok ? `Para que a lo más el 5 % de los desembolsos supere los 9 días, el promedio debe bajar a ${f(R.muNueva, 2)} días. Debe bajar ${f(R.baja, 2)} días, es decir, unas ${f(R.bajaH, 0)} horas, con la misma desviación estándar.`
+    : `Con un promedio de ${f(E3.mu, 2)} días, el ${pct(p)} de los desembolsos supera los 9 días. La meta es un máximo del 5 %. Mueve el promedio o pulsa «Despejar μ».`);
   g3.dibujar();
 }
 const rm3 = deslizador("m3", v => { E3.mu = v; pinta3(); });
@@ -895,7 +895,7 @@ const g4 = lienzo($("#g4"), alto, (svg, w, h) => {
 function pinta4() {
   const mu = B4 * E4.n, s = B4 * Math.sqrt(E4.n), ex = 1 - gammainc(E4.n, E4.c / B4), no = 1 - ncdf((E4.c - mu) / s);
   salida("o-n4", String(E4.n)); salida("o-c4", f(E4.c, 0) + NB + "min"); salida("o-ex4", f(ex, 4)); salida("o-no4", f(no, 4)); salida("o-di4", f(100 * Math.abs(no - ex), 2) + NB + "puntos");
-  salida("l4", `Con ${E4.n} ${E4.n === 1 ? "tiempo" : "tiempos"}, la probabilidad exacta de que la suma pase de ${f(E4.c, 0)} minutos es ${f(ex, 4)} y la normal da ${f(no, 4)}. `
+  salida("l4", `Con ${E4.n} ${E4.n === 1 ? "tiempo" : "tiempos"}, la probabilidad exacta de que la suma supere los ${f(E4.c, 0)} minutos es ${f(ex, 4)} y la aproximación normal da ${f(no, 4)}. `
     + (E4.n < 10 ? "Con pocos tiempos la suma todavía es asimétrica y la normal se equivoca más." : "Con muchos tiempos la suma se parece a una normal y el error de aproximar es pequeño."));
   g4.dibujar();
 }
@@ -978,10 +978,10 @@ pinta6();
 
 // ═══ síntesis ═══
 const NODOS = [
-  { id: "n", c: "cy", k: "NORMAL", t: "Dos parámetros,\nuna campana", q: "¿Qué proporción de desembolsos pasa de 9 días?", r: `P(X > 9) = ${f(R.p9, 4)}.` },
+  { id: "n", c: "cy", k: "NORMAL", t: "Dos parámetros,\nuna campana", q: "¿Qué proporción de desembolsos supera los 9 días?", r: `P(X > 9) = ${f(R.p9, 4)}.` },
   { id: "z", c: "am", k: "ESTANDARIZAR", t: "z: cuántas\ndesviaciones", q: "¿Qué plazo se cumple en el 90 % de los desembolsos?", r: `x = μ + z<sub>0.90</sub>σ = ${f(R.p90, 2)} días.` },
   { id: "s", c: "gr", k: "SUMA", t: "Se suman las\nvarianzas", q: "¿Cuál es la desviación estándar del desembolso?", r: "√(0.9² + 1.2²) = 1.5 días, no 2.1." },
-  { id: "i", c: "am", k: "INVERSO", t: "La incógnita\nes μ", q: "¿A qué promedio hay que llegar para que a lo más el 5 % pase de 9 días?", r: `${f(R.muNueva, 2)} días: bajar unas ${f(R.bajaH, 0)} horas.` },
+  { id: "i", c: "am", k: "INVERSO", t: "La incógnita\nes μ", q: "¿A qué promedio hay que llegar para que a lo más el 5 % supere los 9 días?", r: `${f(R.muNueva, 2)} días: bajar unas ${f(R.bajaH, 0)} horas.` },
   { id: "c", c: "vi", k: "LÍMITE CENTRAL", t: "La suma se\nvuelve normal", q: "¿Se puede aproximar la suma de 36 tiempos exponenciales con una normal?", r: `Sí: 0.2525 frente a ${f(R.tclEx, 4)} exacta.` },
   { id: "v", c: "rd", k: "VALORES CRÍTICOS", t: "t, χ² y F", q: "¿Qué valor deja el 95 % a la izquierda en una t con 19 grados de libertad?", r: `t<sub>0.95; 19</sub> = ${f(R.t95, 4)}.` },
 ];

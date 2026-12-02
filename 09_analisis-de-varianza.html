@@ -162,7 +162,7 @@ input[type=range]:disabled{opacity:.3}
   border:1px dashed var(--tx2);border-radius:2px;padding:1px 7px;vertical-align:middle;margin-left:6px}
 .ilus[hidden]{display:none}
 .nota{font-size:14px;color:var(--tx2);margin:12px 0 0;line-height:1.55}
-/* hipótesis con llave dibujada en SVG: la llave mide lo mismo que las dos filas */
+/* hipótesis con llave dibujada en SVG: la llave tiene la altura de las dos filas */
 .hip{display:flex;align-items:stretch;gap:12px;font-family:var(--mono);font-size:15.5px;margin:0 0 18px}
 .hip .llave{position:relative;width:12px;flex:none}
 .hip .llave svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -285,12 +285,12 @@ svg .lbl{fill:var(--tx)}
       </div>
       <div class="leyenda" aria-label="Código de color">
         <span><i style="background:var(--cy)"></i>los datos de cada agencia</span>
-        <span><i style="background:var(--am)"></i>lo que se mueve y el estadístico</span>
+        <span><i style="background:var(--am)"></i>los controles y el estadístico</span>
         <span><i style="background:var(--vi)"></i>la variación dentro de los grupos</span>
         <span><i style="background:var(--gr)"></i>la variación entre grupos y la decisión</span>
         <span><i style="background:var(--rd)"></i>la región de rechazo y el error</span>
       </div>
-      <p class="nota">Financiera Cumbre del Sur S.A.C.: bases «tiempo de desembolso por agencia» y «saldos con la agencia Este». Lo marcado como <span class="ilus" style="margin:0">ilustrativo</span> es un escenario hipotético. Avanza con las flechas, el teclado o deslizando.</p>
+      <p class="nota">Financiera Cumbre del Sur S.A.C.: bases «tiempo de desembolso por agencia» y «saldos con la agencia Este». Los elementos marcados como <span class="ilus" style="margin:0">ilustrativo</span> corresponden a escenarios hipotéticos. Avanza con las flechas, el teclado o deslizando.</p>
     </div>
   </div>
 </section>
@@ -298,7 +298,7 @@ svg .lbl{fill:var(--tx)}
 <section class="lamina" id="e1" data-corto="¿Seis pruebas t?">
   <div class="dentro">
     <div class="cab"><span class="n">01</span><h2>¿Por qué no seis pruebas t?</h2>
-      <p class="frase">Cada prueba de a dos tiene su error tipo I, y los errores se acumulan. El análisis de varianza hace una sola prueba con un solo α.</p></div>
+      <p class="frase">Cada prueba por pares tiene su error tipo I, y los errores se acumulan. El análisis de varianza hace una sola prueba con un solo α.</p></div>
     <div class="grid">
       <div class="panel"><h3>PROBABILIDAD DE AL MENOS UN ERROR TIPO I</h3><div class="chart" id="g1"></div></div>
       <div class="col">
@@ -307,7 +307,7 @@ svg .lbl{fill:var(--tx)}
             <input type="range" id="k1" class="r-am" min="2" max="8" step="1" value="4"></div>
           <div class="ctrl"><div class="fila"><label for="a1">α de cada prueba</label><output id="o-a1" class="c-rd"></output></div>
             <input type="range" id="a1" class="r-rd" min="0.01" max="0.10" step="0.01" value="0.05"></div>
-          <div class="dato"><span>Pruebas de a dos m = k(k − 1)/2</span><span id="o-m1" class="c-cy"></span></div>
+          <div class="dato"><span>Pruebas por pares m = k(k − 1)/2</span><span id="o-m1" class="c-cy"></span></div>
           <div class="dato"><span>1 − (1 − α)<sup>m</sup></span><span id="o-p1" class="c-rd"></span></div>
         </div>
         <p class="lectura" id="l1"></p>
@@ -340,7 +340,7 @@ svg .lbl{fill:var(--tx)}
 
 <section class="lamina" id="e3" data-corto="La tabla ANAVA">
   <div class="dentro">
-    <div class="cab"><span class="n">03</span><h2>¿Las cuatro agencias tardan lo mismo?</h2>
+    <div class="cab"><span class="n">03</span><h2>¿Las cuatro agencias tienen el mismo tiempo promedio?</h2>
       <p class="frase">Las sumas de cuadrados se dividen entre sus grados de libertad. El cociente de los dos cuadrados medios es la F de Fisher.</p></div>
     <div class="grid">
       <div class="panel"><h3>F CON 3 Y 20 GL · H<sub>0</sub>: μ<sub>N</sub> = μ<sub>S</sub> = μ<sub>C</sub> = μ<sub>E</sub></h3><div class="chart" id="g3"></div>
@@ -574,7 +574,7 @@ function ejes(svg, sx, sy, o = {}) {
   if (o.ty) tx(g, sx.r[0] - (o.sinY ? 0 : 0), sy.r[1] - 12, o.ty, { "text-anchor": "start", "letter-spacing": ".12em", class: "ty" });
   return g;
 }
-// un rótulo que se sale del lienzo por un costado se corre hacia adentro (sobre todo en el celular)
+// un rótulo que sale del lienzo por un costado se desplaza hacia adentro (sobre todo en el celular)
 function adentro(svg, w) {
   for (const t of svg.querySelectorAll("text")) {
     if (t.hasAttribute("transform")) continue;
@@ -825,7 +825,7 @@ const g1 = lienzo($("#g1"), alto, (svg, w, h) => {
 function pinta1() {
   const mm = E1.k * (E1.k - 1) / 2, p = 1 - (1 - E1.a) ** mm;
   salida("o-k1", String(E1.k)); salida("o-a1", niv(E1.a)); salida("o-m1", String(mm)); salida("o-p1", pct(p, 2));
-  salida("l1", `Con ${E1.k} grupos hay ${mm} pruebas de a dos. Si cada una usa α = ${niv(E1.a)}, la probabilidad de cometer al menos un error tipo I es ${pct(p, 2)}, si las pruebas fueran independientes. El análisis de varianza responde con una sola prueba y mantiene α en ${niv(E1.a)}.`);
+  salida("l1", `Con ${E1.k} grupos hay ${mm} pruebas por pares. Si cada una usa α = ${niv(E1.a)}, la probabilidad de cometer al menos un error tipo I es ${pct(p, 2)}, si las pruebas fueran independientes. El análisis de varianza responde con una sola prueba y mantiene α en ${niv(E1.a)}.`);
   g1.dibujar();
 }
 deslizador("k1", v => { E1.k = v; pinta1(); }); deslizador("a1", v => { E1.a = v; pinta1(); });
@@ -862,7 +862,7 @@ function pinta2() {
   salida("o-b2", caso ? "datos reales" : `× ${f(E2.b, 2)}`); salida("o-w2", E2.w === 1 ? "datos reales" : `× ${f(E2.w, 2)}`);
   salida("o-f2", f(a.F, 4)); salida("o-p2", pf(a.p));
   salida("l2", caso ? `Con los datos reales, la variación entre agencias es grande frente a la variación dentro de cada una: F = ${f(a.F, 2)} con 3 y 20 grados de libertad. La agencia Este se separa de las otras tres.`
-    : `En este escenario ilustrativo, F = ${f(a.F, 2)}. Si los promedios se acercan, la variación entre agencias se achica y F baja. Si los créditos de cada agencia se dispersan más, la variación dentro crece y F también baja.`);
+    : `En este escenario ilustrativo, F = ${f(a.F, 2)}. Si los promedios se acercan, la variación entre agencias disminuye y F baja. Si los créditos de cada agencia se dispersan más, la variación dentro crece y F también baja.`);
   g2.dibujar(); g2b.dibujar();
 }
 deslizador("b2", v => { E2.b = v; pinta2(); }); deslizador("w2", v => { E2.w = v; pinta2(); });
@@ -882,7 +882,7 @@ function pinta3() {
   const c = finv(1 - E3.a, A0.glE, A0.glD), r = A0.p < E3.a;
   salida("o-a3", niv(E3.a)); salida("o-c3", `F<sub>${P4(1 - E3.a)}; 3; 20</sub> = ${f(c, 4)}`); salida("o-p3", f(A0.p, 5)); salida("o-d3", decide(A0.p, E3.a));
   salida("l3", `Con un nivel de significancia del ${niv(E3.a)}, ${r ? "existe" : "no existe"} evidencia estadística suficiente para afirmar que el tiempo promedio de desembolso no es el mismo en las cuatro agencias.`
-    + (r ? " La F de Fisher no dice cuáles difieren: eso lo responden las comparaciones múltiples." : ""));
+    + (r ? " La F de Fisher no indica cuáles difieren: esa pregunta la responden las comparaciones múltiples." : ""));
   g3.dibujar();
 }
 deslizador("a3", v => { E3.a = v; pinta3(); });
@@ -944,7 +944,7 @@ pinta6();
 
 // ═══ síntesis ═══
 const NODOS = [
-  { id: "u", c: "rd", k: "UNA SOLA PRUEBA", t: "No seis\npruebas t", q: "¿Por qué no comparar las agencias de a dos?", r: "Con 4 grupos son 6 pruebas y el error tipo I se acumula hasta cerca de 26 %." },
+  { id: "u", c: "rd", k: "UNA SOLA PRUEBA", t: "No seis\npruebas t", q: "¿Por qué no comparar las agencias por pares con la t?", r: "Con 4 grupos son 6 pruebas y el error tipo I se acumula hasta cerca de 26 %." },
   { id: "f", c: "gr", k: "F DE FISHER", t: "Entre frente\na dentro", q: "¿El tiempo promedio de desembolso es el mismo en las cuatro agencias?", r: `No: F = ${f(A0.F, 2)} con 3 y 20 gl, p = ${f(A0.p, 5)}, con α = 4 %.` },
   { id: "s", c: "vi", k: "SUPUESTOS", t: "Shapiro-Wilk\ny Levene", q: "¿Qué prueba corresponde?", r: "Tiempo: varianzas iguales, F de Fisher. Saldos: varianzas distintas, F de Welch." },
   { id: "w", c: "am", k: "F DE WELCH", t: "Varianzas\ndistintas", q: "¿El saldo promedio es el mismo en las cuatro agencias?", r: `No: F = ${f(WS.F, 2)} con 3 y ${f(WS.df2, 2)} gl, p = ${f(WS.p, 4)}, con α = 6 %.` },
@@ -961,7 +961,7 @@ cuestionario($("#quiz"), $("#lq"), ["F de Fisher y Tukey", "F de Welch y Games-H
   ["Calificación de 1 a 5 de la atención en tres agencias.", 2, "La escala es ordinal: el promedio no tiene sentido y se usa Kruskal-Wallis."],
   ["Monto solicitado en tres canales, con α = 5&nbsp;%. Shapiro-Wilk da p = 0.120 y Levene p = 0.030.", 1, "Hay normalidad y Levene rechaza (0.030 &lt; 0.05): corresponde la F de Welch."],
   ["Tasa de interés en cinco productos, con α = 5&nbsp;%. Shapiro-Wilk da p = 0.450 y Levene p = 0.210.", 0, "No se rechaza ninguno de los dos supuestos: corresponde la F de Fisher y, después, Tukey."],
-], "Elige la prueba de cada situación. Primero mira la normalidad y después la homogeneidad de varianzas.",
+], "Elige la prueba de cada situación. Primero revisa la normalidad y después la homogeneidad de varianzas.",
    "La secuencia es siempre la misma: normalidad, homogeneidad de varianzas y después la prueba.");
 
 </script>

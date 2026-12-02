@@ -162,7 +162,7 @@ input[type=range]:disabled{opacity:.3}
   border:1px dashed var(--tx2);border-radius:2px;padding:1px 7px;vertical-align:middle;margin-left:6px}
 .ilus[hidden]{display:none}
 .nota{font-size:14px;color:var(--tx2);margin:12px 0 0;line-height:1.55}
-/* hipótesis con llave dibujada en SVG: la llave mide lo mismo que las dos filas */
+/* hipótesis con llave dibujada en SVG: la llave tiene la altura de las dos filas */
 .hip{display:flex;align-items:stretch;gap:12px;font-family:var(--mono);font-size:15.5px;margin:0 0 18px}
 .hip .llave{position:relative;width:12px;flex:none}
 .hip .llave svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -272,7 +272,7 @@ svg .lbl{fill:var(--tx)}
       <div class="cap">UNIDAD V · SEMANA 11</div>
       <h1>Muestras relacionadas y Kruskal-Wallis</h1>
       <div class="autor"><span class="nombre">Mg. Dante Reynaldo Baldeon Molleda</span><span class="rol">Principal Data Scientist · Lead Advanced Analytics &amp; AI</span></div>
-      <p class="tesis">La prueba de Wilcoxon también compara dos mediciones del mismo asesor. Kruskal-Wallis compara tres o más grupos con sus rangos, y las comparaciones DSCF dicen cuál difiere.</p>
+      <p class="tesis">La prueba de Wilcoxon también compara dos mediciones del mismo asesor. Kruskal-Wallis compara tres o más grupos con sus rangos, y las comparaciones DSCF indican cuál difiere.</p>
       <div class="formula" id="formula"></div>
       <div><button class="btn gr empezar" data-ir="1">Empezar →</button></div>
     </div>
@@ -285,11 +285,11 @@ svg .lbl{fill:var(--tx)}
       </div>
       <div class="leyenda" aria-label="Código de color">
         <span><i style="background:var(--cy)"></i>los datos</span>
-        <span><i style="background:var(--am)"></i>lo que se mueve y el estadístico</span>
+        <span><i style="background:var(--am)"></i>los controles y el estadístico</span>
         <span><i style="background:var(--gr)"></i>rangos positivos y la decisión</span>
         <span><i style="background:var(--rd)"></i>rangos negativos y la región de rechazo</span>
       </div>
-      <p class="nota">Financiera Cumbre del Sur S.A.C.: bases «puntaje de atencion antes y despues» y «tiempo de espera por agencia». Lo marcado como <span class="ilus" style="margin:0">ilustrativo</span> es un escenario hipotético. Avanza con las flechas, el teclado o deslizando.</p>
+      <p class="nota">Financiera Cumbre del Sur S.A.C.: bases «puntaje de atencion antes y despues» y «tiempo de espera por agencia». Los elementos marcados como <span class="ilus" style="margin:0">ilustrativo</span> corresponden a escenarios hipotéticos. Avanza con las flechas, el teclado o deslizando.</p>
     </div>
   </div>
 </section>
@@ -509,7 +509,7 @@ function ejes(svg, sx, sy, o = {}) {
   if (o.ty) tx(g, sx.r[0] - (o.sinY ? 0 : 0), sy.r[1] - 12, o.ty, { "text-anchor": "start", "letter-spacing": ".12em", class: "ty" });
   return g;
 }
-// un rótulo que se sale del lienzo por un costado se corre hacia adentro (sobre todo en el celular)
+// un rótulo que sale del lienzo por un costado se desplaza hacia adentro (sobre todo en el celular)
 function adentro(svg, w) {
   for (const t of svg.querySelectorAll("text")) {
     if (t.hasAttribute("transform")) continue;
@@ -755,7 +755,7 @@ const g1b = lienzo($("#g1b"), alto1, (svg, w, h) => {
 const r1 = P1 < 0.03;
 salida("o-w1", `${W1.n} · ${f(W1.W, 0)}`); salida("o-z1", `${f(W1.Z, 4)} · ${pf(P1)}`); salida("o-d1", r1 ? "se rechaza H<sub>0</sub>" : "no se rechaza H<sub>0</sub>");
 salida("l1", `Con un nivel de significancia del 3 %, ${r1 ? "existe" : "no existe"} evidencia estadística suficiente para afirmar que la capacitación aumentó la mediana del puntaje de atención de los asesores. `
-  + `Diez de los doce asesores subieron, y los dos que bajaron lo hicieron por muy poco: sus rangos son los más chicos. jamovi informa el valor p exacto, ${f(R.pw2, 4)}.`);
+  + `Diez de los doce asesores aumentaron su puntaje. Los dos que lo disminuyeron lo hicieron por muy poco: sus rangos son los más pequeños. jamovi informa el valor p exacto, ${f(R.pw2, 4)}.`);
 
 // ═══ 02 · Kruskal-Wallis ═══
 const E2 = { k: 0 }, A2 = 0.07;
@@ -778,7 +778,7 @@ function pinta2() {
   salida("o-r2", q.R.map(x => f(x, x % 1 ? 1 : 0)).join(" · ")); salida("o-h2", f(q.H, 4)); salida("o-c2", f(c, 4));
   salida("o-d2", `${pf(q.p)} · ${r ? "se rechaza H<sub>0</sub>" : "no se rechaza H<sub>0</sub>"}`);
   salida("l2", `Con un nivel de significancia del 7 %, ${r ? "existe" : "no existe"} evidencia estadística suficiente para afirmar que la mediana del tiempo de espera no es la misma en las cuatro agencias.`
-    + (caso ? ` La suma de rangos de Este es ${f(q.R[3], 0)}: sus ocho clientes son los que más esperan.` + (Math.abs(q.H - q.Hsin) > 1e-6 ? ` A mano se reporta H sin corregir, ${f(q.Hsin, 4)}.` : "") : " Al acercar los tiempos de Este a los demás, su suma de rangos baja y H se achica."));
+    + (caso ? ` La suma de rangos de Este es ${f(q.R[3], 0)}: sus ocho clientes son los que más esperan.` + (Math.abs(q.H - q.Hsin) > 1e-6 ? ` A mano se reporta H sin corregir, ${f(q.Hsin, 4)}.` : "") : " Al acercar los tiempos de Este a los demás, su suma de rangos baja y H disminuye."));
   g2.dibujar();
 }
 deslizador("k2", v => { E2.k = v; pinta2(); });

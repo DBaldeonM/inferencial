@@ -162,7 +162,7 @@ input[type=range]:disabled{opacity:.3}
   border:1px dashed var(--tx2);border-radius:2px;padding:1px 7px;vertical-align:middle;margin-left:6px}
 .ilus[hidden]{display:none}
 .nota{font-size:14px;color:var(--tx2);margin:12px 0 0;line-height:1.55}
-/* hipótesis con llave dibujada en SVG: la llave mide lo mismo que las dos filas */
+/* hipótesis con llave dibujada en SVG: la llave tiene la altura de las dos filas */
 .hip{display:flex;align-items:stretch;gap:12px;font-family:var(--mono);font-size:15.5px;margin:0 0 18px}
 .hip .llave{position:relative;width:12px;flex:none}
 .hip .llave svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -272,7 +272,7 @@ svg .lbl{fill:var(--tx)}
       <div class="cap">UNIDAD III · SEMANA 8</div>
       <h1>Dos promedios y datos pareados</h1>
       <div class="autor"><span class="nombre">Mg. Dante Reynaldo Baldeon Molleda</span><span class="rol">Principal Data Scientist · Lead Advanced Analytics &amp; AI</span></div>
-      <p class="tesis">Para comparar dos promedios, primero se mira el diseño: muestras independientes o pareadas. Si son independientes, la prueba F de la semana pasada elige entre Student y Welch.</p>
+      <p class="tesis">Para comparar dos promedios, primero se identifica el diseño: muestras independientes o pareadas. Si son independientes, la prueba F de la semana pasada elige entre Student y Welch.</p>
       <div class="formula" id="formula"></div>
       <div><button class="btn gr empezar" data-ir="1">Empezar →</button></div>
     </div>
@@ -515,7 +515,7 @@ function ejes(svg, sx, sy, o = {}) {
   if (o.ty) tx(g, sx.r[0] - (o.sinY ? 0 : 0), sy.r[1] - 12, o.ty, { "text-anchor": "start", "letter-spacing": ".12em", class: "ty" });
   return g;
 }
-// un rótulo que se sale del lienzo por un costado se corre hacia adentro (sobre todo en el celular)
+// un rótulo que sale del lienzo por un costado se desplaza hacia adentro (sobre todo en el celular)
 function adentro(svg, w) {
   for (const t of svg.querySelectorAll("text")) {
     if (t.hasAttribute("transform")) continue;
@@ -814,7 +814,7 @@ function pinta3() {
   salida("t3b", E3.ind ? `t COMO SI FUERAN INDEPENDIENTES · ${qi.g} GL` : `t PAREADA CON ${NP - 1} GL · α = 5 %`);
   salida("o-d3", E3.ind ? `${f(DB, 2)} · — · ${f(qi.ee, 4)}` : `${f(DB, 2)} · ${f(SD, 4)} · ${f(EED, 4)}`);
   salida("o-e3", E3.ind ? `t = ${f(qi.t, 4)} · p = ${f(qi.p, 4)}` : `t = ${f(TP, 4)} · p = ${f(PP, 4)}`);
-  salida("l3", E3.ind ? `Como muestras independientes, el error estándar sube a ${f(qi.ee, 2)} porque incluye las diferencias entre asesores. Así t = ${f(qi.t, 4)} y p = ${f(qi.p, 4)}: no se vería el efecto. Por eso el diseño pareado se analiza con las diferencias de cada asesor.`
+  salida("l3", E3.ind ? `Como muestras independientes, el error estándar aumenta a ${f(qi.ee, 2)} porque incluye las diferencias entre asesores. Así t = ${f(qi.t, 4)} y p = ${f(qi.p, 4)}: no se vería el efecto. Por eso el diseño pareado se analiza con las diferencias de cada asesor.`
     : `Con un nivel de significancia del 5 %, existe evidencia estadística suficiente para afirmar que las colocaciones mensuales de los asesores aumentaron después de la capacitación. En la muestra, las colocaciones aumentaron en promedio ${f(DB, 2)} miles de soles por asesor.`);
   g3.dibujar(); g3b.dibujar();
 }

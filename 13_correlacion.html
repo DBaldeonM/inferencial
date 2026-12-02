@@ -162,7 +162,7 @@ input[type=range]:disabled{opacity:.3}
   border:1px dashed var(--tx2);border-radius:2px;padding:1px 7px;vertical-align:middle;margin-left:6px}
 .ilus[hidden]{display:none}
 .nota{font-size:14px;color:var(--tx2);margin:12px 0 0;line-height:1.55}
-/* hipótesis con llave dibujada en SVG: la llave mide lo mismo que las dos filas */
+/* hipótesis con llave dibujada en SVG: la llave tiene la altura de las dos filas */
 .hip{display:flex;align-items:stretch;gap:12px;font-family:var(--mono);font-size:15.5px;margin:0 0 18px}
 .hip .llave{position:relative;width:12px;flex:none}
 .hip .llave svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -285,12 +285,12 @@ svg .lbl{fill:var(--tx)}
         <div class="kpi panel"><div class="cap">t CON 78 GL</div><div class="v c-am" id="k-t"></div><div class="u">visitas y colocaciones</div></div>
       </div>
       <div class="leyenda" aria-label="Código de color">
-        <span><i style="background:var(--cy)"></i>los datos y lo que suma a r</span>
-        <span><i style="background:var(--am)"></i>lo que se mueve y el estadístico</span>
+        <span><i style="background:var(--cy)"></i>los datos y los aportes positivos a r</span>
+        <span><i style="background:var(--am)"></i>los controles y el estadístico</span>
         <span><i style="background:var(--gr)"></i>el coeficiente y la decisión</span>
-        <span><i style="background:var(--rd)"></i>lo que resta a r y la región de rechazo</span>
+        <span><i style="background:var(--rd)"></i>los aportes negativos a r y la región de rechazo</span>
       </div>
-      <p class="nota">Financiera Cumbre del Sur S.A.C.: bases «asesores y colocaciones» y «asesores nuevos de Este». Lo marcado como <span class="ilus" style="margin:0">ilustrativo</span> es un escenario hipotético. Avanza con las flechas, el teclado o deslizando.</p>
+      <p class="nota">Financiera Cumbre del Sur S.A.C.: bases «asesores y colocaciones» y «asesores nuevos de Este». Los elementos marcados como <span class="ilus" style="margin:0">ilustrativo</span> corresponden a escenarios hipotéticos. Avanza con las flechas, el teclado o deslizando.</p>
     </div>
   </div>
 </section>
@@ -514,7 +514,7 @@ function ejes(svg, sx, sy, o = {}) {
   if (o.ty) tx(g, sx.r[0] - (o.sinY ? 0 : 0), sy.r[1] - 12, o.ty, { "text-anchor": "start", "letter-spacing": ".12em", class: "ty" });
   return g;
 }
-// un rótulo que se sale del lienzo por un costado se corre hacia adentro (sobre todo en el celular)
+// un rótulo que sale del lienzo por un costado se desplaza hacia adentro (sobre todo en el celular)
 function adentro(svg, w) {
   for (const t of svg.querySelectorAll("text")) {
     if (t.hasAttribute("transform")) continue;
@@ -885,8 +885,8 @@ $("#quiz").addEventListener("click", e => {
 });
 function pinta4() {
   const r = RES4.filter(v => v !== null).length, b = RES4.filter(v => v).length;
-  salida("l4", r ? `Respondiste ${r} de ${PREG.length}: ${b} ${b === 1 ? "correcta" : "correctas"}. Primero se mira la escala de las variables; después, el tipo de relación y los valores extremos.`
-    : "Elige el coeficiente de cada situación. Primero mira la escala de las variables; después, el tipo de relación y los valores extremos.");
+  salida("l4", r ? `Respondiste ${r} de ${PREG.length}: ${b} ${b === 1 ? "correcta" : "correctas"}. Primero se revisa la escala de las variables; después, el tipo de relación y los valores extremos.`
+    : "Elige el coeficiente de cada situación. Primero revisa la escala de las variables; después, el tipo de relación y los valores extremos.");
 }
 pinta4();
 

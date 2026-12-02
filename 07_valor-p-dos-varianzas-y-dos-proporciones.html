@@ -162,7 +162,7 @@ input[type=range]:disabled{opacity:.3}
   border:1px dashed var(--tx2);border-radius:2px;padding:1px 7px;vertical-align:middle;margin-left:6px}
 .ilus[hidden]{display:none}
 .nota{font-size:14px;color:var(--tx2);margin:12px 0 0;line-height:1.55}
-/* hipótesis con llave dibujada en SVG: la llave mide lo mismo que las dos filas */
+/* hipótesis con llave dibujada en SVG: la llave tiene la altura de las dos filas */
 .hip{display:flex;align-items:stretch;gap:12px;font-family:var(--mono);font-size:15.5px;margin:0 0 18px}
 .hip .llave{position:relative;width:12px;flex:none}
 .hip .llave svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -272,7 +272,7 @@ svg .lbl{fill:var(--tx)}
       <div class="cap">UNIDAD III · SEMANA 7</div>
       <h1>Valor p, dos varianzas y dos proporciones</h1>
       <div class="autor"><span class="nombre">Mg. Dante Reynaldo Baldeon Molleda</span><span class="rol">Principal Data Scientist · Lead Advanced Analytics &amp; AI</span></div>
-      <p class="tesis">El valor p dice la misma decisión con una probabilidad. Con él se comparan dos agencias: primero su dispersión, después su mora.</p>
+      <p class="tesis">El valor p conduce a la misma decisión mediante una probabilidad. Con él se comparan dos agencias: primero su dispersión, después su mora.</p>
       <div class="formula" id="formula"></div>
       <div><button class="btn gr empezar" data-ir="1">Empezar →</button></div>
     </div>
@@ -289,7 +289,7 @@ svg .lbl{fill:var(--tx)}
         <span><i style="background:var(--gr)"></i>la decisión</span>
         <span><i style="background:var(--rd)"></i>la región de rechazo y α</span>
       </div>
-      <p class="nota">Financiera Cumbre del Sur S.A.C.: los datos de las agencias de la Unidad II, ahora como pruebas. Lo marcado como <span class="ilus" style="margin:0">ilustrativo</span> es un valor hipotético. Avanza con las flechas, el teclado o deslizando.</p>
+      <p class="nota">Financiera Cumbre del Sur S.A.C.: los datos de las agencias de la Unidad II, ahora como pruebas. Los elementos marcados como <span class="ilus" style="margin:0">ilustrativo</span> corresponden a valores hipotéticos. Avanza con las flechas, el teclado o deslizando.</p>
     </div>
   </div>
 </section>
@@ -364,7 +364,7 @@ svg .lbl{fill:var(--tx)}
 <section class="lamina" id="e4" data-corto="Dos proporciones">
   <div class="dentro">
     <div class="cab"><span class="n">04</span><h2>¿La mora difiere entre el Norte y el Sur?</h2>
-      <p class="frase">Se restan las dos proporciones. El error estándar se arma con la proporción ponderada p̄, porque H<sub>0</sub> supone que son iguales.</p></div>
+      <p class="frase">Se restan las dos proporciones. El error estándar se calcula con la proporción ponderada p̄, porque H<sub>0</sub> supone que son iguales.</p></div>
     <div class="grid">
       <div class="panel"><h3>Z BAJO H<sub>0</sub>: π<sub>NORTE</sub> = π<sub>SUR</sub> · BILATERAL</h3><div class="chart" id="g4"></div></div>
       <div class="col">
@@ -539,7 +539,7 @@ function ejes(svg, sx, sy, o = {}) {
   if (o.ty) tx(g, sx.r[0] - (o.sinY ? 0 : 0), sy.r[1] - 12, o.ty, { "text-anchor": "start", "letter-spacing": ".12em", class: "ty" });
   return g;
 }
-// un rótulo que se sale del lienzo por un costado se corre hacia adentro (sobre todo en el celular)
+// un rótulo que sale del lienzo por un costado se desplaza hacia adentro (sobre todo en el celular)
 function adentro(svg, w) {
   for (const t of svg.querySelectorAll("text")) {
     if (t.hasAttribute("transform")) continue;
@@ -862,7 +862,7 @@ const PREG = [
   ["Un valor p de 0.0165 indica que las varianzas del Norte y del Sur son muy distintas.", 1, "El valor p no mide el tamaño de la diferencia. Indica qué tan compatible es la muestra con H<sub>0</sub>. El tamaño lo muestra el intervalo de confianza."],
   ["Con la misma muestra, un valor p de 0.03 lleva a rechazar H<sub>0</sub> con α = 5 %, pero no con α = 1 %.", 0, "La decisión depende de α, que se fija antes de ver los datos."],
   ["Si p = 0.3463, queda demostrado que la mora sigue en 20 %.", 1, "No rechazar H<sub>0</sub> no la demuestra: solo indica que no hay evidencia suficiente para afirmar H<sub>1</sub>."],
-  ["La decisión con el valor p y la decisión con la región crítica siempre coinciden.", 0, "Son dos caminos para la misma decisión: p &lt; α ocurre justo cuando el estadístico cae en la región de rechazo."],
+  ["La decisión con el valor p y la decisión con la región crítica siempre coinciden.", 0, "Son dos caminos para la misma decisión: p &lt; α ocurre exactamente cuando el estadístico cae en la región de rechazo."],
 ];
 const RES5 = PREG.map(() => null);
 $("#quiz").innerHTML = PREG.map(([t], i) => `<div class="q" id="q${i}"><div class="num">${String(i + 1).padStart(2, "0")}</div><p>${t}</p>`

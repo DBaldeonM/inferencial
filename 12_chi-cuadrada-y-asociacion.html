@@ -162,7 +162,7 @@ input[type=range]:disabled{opacity:.3}
   border:1px dashed var(--tx2);border-radius:2px;padding:1px 7px;vertical-align:middle;margin-left:6px}
 .ilus[hidden]{display:none}
 .nota{font-size:14px;color:var(--tx2);margin:12px 0 0;line-height:1.55}
-/* hipótesis con llave dibujada en SVG: la llave mide lo mismo que las dos filas */
+/* hipótesis con llave dibujada en SVG: la llave tiene la altura de las dos filas */
 .hip{display:flex;align-items:stretch;gap:12px;font-family:var(--mono);font-size:15.5px;margin:0 0 18px}
 .hip .llave{position:relative;width:12px;flex:none}
 .hip .llave svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -289,11 +289,11 @@ svg .lbl{fill:var(--tx)}
       </div>
       <div class="leyenda" aria-label="Código de color">
         <span><i style="background:var(--cy)"></i>los datos observados</span>
-        <span><i style="background:var(--am)"></i>lo que se mueve y el estadístico</span>
+        <span><i style="background:var(--am)"></i>los controles y el estadístico</span>
         <span><i style="background:var(--gr)"></i>pares concordantes y la decisión</span>
         <span><i style="background:var(--rd)"></i>pares discordantes y la región de rechazo</span>
       </div>
-      <p class="nota">Financiera Cumbre del Sur S.A.C.: bases «mora por agencia», «producto y canal» y «recomendacion y antiguedad». Lo marcado como <span class="ilus" style="margin:0">ilustrativo</span> es un escenario hipotético. Avanza con las flechas, el teclado o deslizando.</p>
+      <p class="nota">Financiera Cumbre del Sur S.A.C.: bases «mora por agencia», «producto y canal» y «recomendacion y antiguedad». Los elementos marcados como <span class="ilus" style="margin:0">ilustrativo</span> corresponden a escenarios hipotéticos. Avanza con las flechas, el teclado o deslizando.</p>
     </div>
   </div>
 </section>
@@ -321,7 +321,7 @@ svg .lbl{fill:var(--tx)}
 <section class="lamina" id="e2" data-corto="La prueba χ²">
   <div class="dentro">
     <div class="cab"><span class="n">02</span><h2>¿El producto está asociado al canal?</h2>
-      <p class="frase">La χ² suma las distancias de las 12 celdas. Si lo observado se acerca a lo esperado, la χ² baja y sale de la región de rechazo.</p></div>
+      <p class="frase">La χ² suma las distancias de las 12 celdas. Si lo observado se acerca a lo esperado, la χ² disminuye y queda fuera de la región de rechazo.</p></div>
     <div class="grid">
       <div class="panel"><h3>DISTRIBUCIÓN χ² CON 6 GL BAJO H<sub>0</sub> · α = 4 %</h3><div class="chart" id="g2"></div></div>
       <div class="col">
@@ -539,7 +539,7 @@ function ejes(svg, sx, sy, o = {}) {
   if (o.ty) tx(g, sx.r[0] - (o.sinY ? 0 : 0), sy.r[1] - 12, o.ty, { "text-anchor": "start", "letter-spacing": ".12em", class: "ty" });
   return g;
 }
-// un rótulo que se sale del lienzo por un costado se corre hacia adentro (sobre todo en el celular)
+// un rótulo que sale del lienzo por un costado se desplaza hacia adentro (sobre todo en el celular)
 function adentro(svg, w) {
   for (const t of svg.querySelectorAll("text")) {
     if (t.hasAttribute("transform")) continue;
@@ -828,7 +828,7 @@ function pinta2() {
   salida("o-x2", `${f(x, 4)} · 6`); salida("o-c2", f(C2, 4)); salida("o-d2", `${pf(p)} · ${H0(r)}`);
   salida("l2", `Con un nivel de significancia del 4 %, ${r ? "existe" : "no existe"} evidencia estadística suficiente para afirmar que el producto solicitado no es independiente del canal.`
     + (caso ? " El valor p es menor que α y se rechaza H<sub>0</sub>. La agencia concentra microempresa, la app consumo y el teléfono vehicular."
-            : ` En esta tabla hipotética cada celda recorre solo el ${pct(E2.l, 0)} del camino entre lo esperado y lo observado, y los totales no cambian. La χ² baja con el cuadrado de esa distancia.`));
+            : ` En esta tabla hipotética cada celda recorre solo el ${pct(E2.l, 0)} del camino entre lo esperado y lo observado, y los totales no cambian. La χ² disminuye con el cuadrado de esa distancia.`));
   g2.dibujar();
 }
 deslizador("k2", v => { E2.l = v / 100; pinta2(); });
@@ -956,8 +956,8 @@ $("#quiz").addEventListener("click", e => {
 });
 function pinta5() {
   const r = RES5.filter(v => v !== null).length, b = RES5.filter(v => v).length;
-  salida("l5", r ? `Respondiste ${r} de ${PREG.length}: ${b} ${b === 1 ? "correcta" : "correctas"}. Primero se mira si las dos variables tienen orden y después el tamaño de la tabla.`
-    : "Elige la medida de cada situación. Primero mira si las dos variables tienen orden y después el tamaño de la tabla.");
+  salida("l5", r ? `Respondiste ${r} de ${PREG.length}: ${b} ${b === 1 ? "correcta" : "correctas"}. Primero se revisa si las dos variables tienen orden y después el tamaño de la tabla.`
+    : "Elige la medida de cada situación. Primero revisa si las dos variables tienen orden y después el tamaño de la tabla.");
 }
 pinta5();
 

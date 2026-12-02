@@ -162,7 +162,7 @@ input[type=range]:disabled{opacity:.3}
   border:1px dashed var(--tx2);border-radius:2px;padding:1px 7px;vertical-align:middle;margin-left:6px}
 .ilus[hidden]{display:none}
 .nota{font-size:14px;color:var(--tx2);margin:12px 0 0;line-height:1.55}
-/* hipótesis con llave dibujada en SVG: la llave mide lo mismo que las dos filas */
+/* hipótesis con llave dibujada en SVG: la llave tiene la altura de las dos filas */
 .hip{display:flex;align-items:stretch;gap:12px;font-family:var(--mono);font-size:15.5px;margin:0 0 18px}
 .hip .llave{position:relative;width:12px;flex:none}
 .hip .llave svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -272,7 +272,7 @@ svg .lbl{fill:var(--tx)}
       <div class="cap">UNIDAD I · SEMANA 2</div>
       <h1>Distribuciones continuas notables</h1>
       <div class="autor"><span class="nombre">Mg. Dante Reynaldo Baldeon Molleda</span><span class="rol">Principal Data Scientist · Lead Advanced Analytics &amp; AI</span></div>
-      <p class="tesis">Tres variables del mismo mostrador: cuánto dura una atención, cuántos clientes llegan y cuánto tiempo pasa entre dos llegadas. Cada una tiene su modelo y la palabra del enunciado lo delata.</p>
+      <p class="tesis">Tres variables del mismo mostrador: cuánto dura una atención, cuántos clientes llegan y cuánto tiempo transcurre entre dos llegadas. Una palabra clave del enunciado identifica el modelo de cada una.</p>
       <div class="formula" id="formula"></div>
       <div><button class="btn gr empezar" data-ir="1">Empezar →</button></div>
     </div>
@@ -285,12 +285,12 @@ svg .lbl{fill:var(--tx)}
       </div>
       <div class="leyenda" aria-label="Código de color">
         <span><i style="background:var(--cy)"></i>la variable y su modelo</span>
-        <span><i style="background:var(--am)"></i>lo que se mueve</span>
+        <span><i style="background:var(--am)"></i>los controles</span>
         <span><i style="background:var(--vi)"></i>simulación</span>
         <span><i style="background:var(--gr)"></i>resultado</span>
-        <span><i style="background:var(--rd)"></i>lo que se descarta</span>
+        <span><i style="background:var(--rd)"></i>los valores descartados</span>
       </div>
-      <p class="nota">Financiera Cumbre del Sur S.A.C., agencia Centro. Lo marcado como <span class="ilus" style="margin:0">ilustrativo</span> es una simulación. Avanza con las flechas, el teclado o deslizando.</p>
+      <p class="nota">Financiera Cumbre del Sur S.A.C., agencia Centro. Los elementos marcados como <span class="ilus" style="margin:0">ilustrativo</span> corresponden a simulaciones. Avanza con las flechas, el teclado o deslizando.</p>
     </div>
   </div>
 </section>
@@ -323,7 +323,7 @@ svg .lbl{fill:var(--tx)}
 <section class="lamina" id="e2" data-corto="Exponencial">
   <div class="dentro">
     <div class="cab"><span class="n">02</span><h2>La exponencial: el tiempo hasta que algo ocurre</h2>
-      <p class="frase">Una sola fórmula para todo: P(X &gt; t) = e<sup>−t/β</sup>. Su media y su desviación estándar valen lo mismo, β.</p></div>
+      <p class="frase">Una sola fórmula para todo: P(X &gt; t) = e<sup>−t/β</sup>. Su media y su desviación estándar son iguales a β.</p></div>
     <div class="grid">
       <div class="panel"><h3>TIEMPO ENTRE DOS LLEGADAS · MINUTOS</h3><div class="chart" id="g2"></div></div>
       <div class="col">
@@ -369,7 +369,7 @@ svg .lbl{fill:var(--tx)}
 <section class="lamina" id="e4" data-corto="Poisson y exponencial">
   <div class="dentro">
     <div class="cab"><span class="n">04</span><h2>Un solo proceso, dos variables</h2>
-      <p class="frase">Contar cuántos clientes llegan en 10 minutos es Poisson. Medir cuánto tiempo pasa entre dos llegadas es exponencial. Son el mismo proceso.</p></div>
+      <p class="frase">Contar cuántos clientes llegan en 10 minutos es Poisson. Medir cuánto tiempo transcurre entre dos llegadas es exponencial. Son el mismo proceso.</p></div>
     <div class="panel"><h3>UNA HORA DE LLEGADAS A LA AGENCIA CENTRO <span class="ilus" style="margin:0">ilustrativo</span></h3><div class="chart" id="g4"></div></div>
     <div class="grid mitades" style="margin-top:14px">
       <div class="panel"><h3>LLEGADAS EN 10 MINUTOS · POISSON</h3><div class="chart" id="g4b"></div></div>
@@ -544,7 +544,7 @@ function ejes(svg, sx, sy, o = {}) {
   if (o.ty) tx(g, sx.r[0] - (o.sinY ? 0 : 0), sy.r[1] - 12, o.ty, { "text-anchor": "start", "letter-spacing": ".12em", class: "ty" });
   return g;
 }
-// un rótulo que se sale del lienzo por un costado se corre hacia adentro (sobre todo en el celular)
+// un rótulo que sale del lienzo por un costado se desplaza hacia adentro (sobre todo en el celular)
 function adentro(svg, w) {
   for (const t of svg.querySelectorAll("text")) {
     if (t.hasAttribute("transform")) continue;
@@ -815,7 +815,7 @@ function pinta2() {
   salida("o-pt2", f(pt, 4)); salida("o-p90", min_(p90, 3)); salida("o-pm2", f(1 - Math.exp(-1), 4));
   salida("l2", `Si llega en promedio un cliente cada ${f(E2.b, 1)} minutos, la probabilidad de que pasen más de ${f(E2.t, 1)} minutos sin llegadas es ${f(pt, 4)}. `
     + `Nueve de cada diez esperas entre clientes duran ${f(p90, 2)} minutos o menos. `
-    + (E2.media ? `El ${pct(1 - Math.exp(-1))} de las esperas es menor que el promedio, cualquiera sea β: la exponencial es asimétrica.` : `La media y la desviación estándar valen lo mismo: ${f(E2.b, 1)} minutos.`));
+    + (E2.media ? `El ${pct(1 - Math.exp(-1))} de las esperas es menor que el promedio, cualquiera sea β: la exponencial es asimétrica.` : `La media y la desviación estándar son iguales: ${f(E2.b, 1)} minutos.`));
   g2.dibujar();
 }
 deslizador("b2", v => { E2.b = v; pinta2(); }); deslizador("t2", v => { E2.t = v; pinta2(); });
@@ -894,7 +894,7 @@ function pinta4() {
   salida("o-l4", String(E4.lam)); salida("o-pb4", `${f(l10, 0)} · ${f(b, 2)}`); salida("o-p04", f(Math.exp(-l10), 4));
   salida("o-s04", n ? `${s0} de ${n} · ${f(s0 / n, 4)}` : "—");
   salida("l4t", `Con ${E4.lam} llegadas por hora, el número de clientes en 10 minutos es Poisson con λ = ${f(l10, 0)} y el tiempo entre llegadas es exponencial con β = ${f(b, 2)} minutos. `
-    + `Que no llegue nadie en 10 minutos es lo mismo que la siguiente llegada tarde más de 10 minutos. Por eso las dos probabilidades valen e<sup>−${f(l10, 0)}</sup> = ${f(Math.exp(-l10), 4)}.`);
+    + `Que no llegue nadie en 10 minutos equivale a que la siguiente llegada tarde más de 10 minutos. Por eso las dos probabilidades valen e<sup>−${f(l10, 0)}</sup> = ${f(Math.exp(-l10), 4)}.`);
   g4.dibujar(); g4b.dibujar(); g4c.dibujar();
 }
 deslizador("l4", v => { E4.lam = v; E4.hora = []; E4.cuentas = []; E4.gaps = []; pinta4(); });
@@ -928,7 +928,7 @@ $("#quiz").addEventListener("click", e => {
 function pinta5() {
   const r = RES5.filter(v => v !== null).length, b = RES5.filter(v => v).length;
   salida("l5", r ? `Respondiste ${r} de ${PREG.length}: ${b} ${b === 1 ? "correcta" : "correctas"}. La variable decide el modelo: una duración en un rango, un tiempo hasta que algo ocurre o un conteo en una ventana.`
-    : "Elige el modelo de cada enunciado. Antes de responder, subraya la palabra que lo delata.");
+    : "Elige el modelo de cada enunciado. Antes de responder, identifica la palabra que indica el modelo.");
 }
 pinta5();
 
@@ -937,7 +937,7 @@ const NODOS = [
   { id: "u", c: "cy", k: "UNIFORME", t: "Un rango, todo\nigual de probable", q: "¿Qué tan probable es que una atención dure entre 5 y 9 minutos?", r: `P(5 ≤ X ≤ 9) = ${f(R.u59, 4)}: la proporción del rango.` },
   { id: "p", c: "am", k: "PERCENTIL", t: "El tiempo que\nse puede prometer", q: "¿Qué tiempo máximo de atención se puede anunciar, si se acepta que el 20 % lo supere?", r: `El percentil 80: ${f(R.u80, 1)} minutos.` },
   { id: "e", c: "cy", k: "EXPONENCIAL", t: "El tiempo hasta\nque algo ocurre", q: "¿Qué tan probable es que pasen más de 5 minutos sin llegadas?", r: `P(T > 5) = e<sup>−5/2.5</sup> = ${f(R.e5, 4)}.` },
-  { id: "m", c: "vi", k: "SIN MEMORIA", t: "Lo que ya pasó\nno cuenta", q: "Si ya pasaron 2 minutos sin llegadas, ¿qué tan probable es esperar 2 más?", r: `${f(R.mem, 4)}: lo mismo que esperar 2 minutos desde cero.` },
+  { id: "m", c: "vi", k: "SIN MEMORIA", t: "El pasado\nno influye", q: "Si ya pasaron 2 minutos sin llegadas, ¿qué tan probable es esperar 2 más?", r: `${f(R.mem, 4)}: la misma probabilidad de esperar 2 minutos desde cero.` },
   { id: "o", c: "cy", k: "POISSON", t: "Cuántos en\nuna ventana", q: "¿Qué tan probable es que lleguen al menos 2 clientes en 10 minutos?", r: `Con λ = 4: P(N ≥ 2) = ${f(R.pge2, 4)}.` },
   { id: "z", c: "gr", k: "EL PUENTE", t: "Un proceso,\ndos variables", q: "¿Qué tan probable es que no llegue nadie en 10 minutos?", r: `P(N = 0) = P(T > 10) = e<sup>−4</sup> = ${f(R.p0, 4)}.` },
 ];

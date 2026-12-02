@@ -162,7 +162,7 @@ input[type=range]:disabled{opacity:.3}
   border:1px dashed var(--tx2);border-radius:2px;padding:1px 7px;vertical-align:middle;margin-left:6px}
 .ilus[hidden]{display:none}
 .nota{font-size:14px;color:var(--tx2);margin:12px 0 0;line-height:1.55}
-/* hipótesis con llave dibujada en SVG: la llave mide lo mismo que las dos filas */
+/* hipótesis con llave dibujada en SVG: la llave tiene la altura de las dos filas */
 .hip{display:flex;align-items:stretch;gap:12px;font-family:var(--mono);font-size:15.5px;margin:0 0 18px}
 .hip .llave{position:relative;width:12px;flex:none}
 .hip .llave svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -285,11 +285,11 @@ svg .lbl{fill:var(--tx)}
       </div>
       <div class="leyenda" aria-label="Código de color">
         <span><i style="background:var(--cy)"></i>los datos de las muestras</span>
-        <span><i style="background:var(--am)"></i>lo que se mueve</span>
+        <span><i style="background:var(--am)"></i>los controles</span>
         <span><i style="background:var(--gr)"></i>el intervalo</span>
         <span><i style="background:var(--rd)"></i>el valor que decide: 0 o 1</span>
       </div>
-      <p class="nota">Financiera Cumbre del Sur S.A.C.: muestras aleatorias e independientes de sus agencias. Lo marcado como <span class="ilus" style="margin:0">ilustrativo</span> es un valor hipotético. Avanza con las flechas, el teclado o deslizando.</p>
+      <p class="nota">Financiera Cumbre del Sur S.A.C.: muestras aleatorias e independientes de sus agencias. Los elementos marcados como <span class="ilus" style="margin:0">ilustrativo</span> corresponden a valores hipotéticos. Avanza con las flechas, el teclado o deslizando.</p>
     </div>
   </div>
 </section>
@@ -355,7 +355,7 @@ svg .lbl{fill:var(--tx)}
           <div class="ctrl"><div class="fila"><label for="nc3">Nivel de confianza</label><output id="o-nc3" class="c-gr"></output></div>
             <input type="range" id="nc3" class="r-gr" min="0.80" max="0.99" step="0.01" value="0.95"></div>
           <label class="interruptor"><input type="checkbox" id="sw-otra3"><span class="pista2"></span>Ver qué daría la otra fórmula</label>
-          <div class="dato"><span>Lo que decidió la F</span><span id="o-cam3" class="c-am"></span></div>
+          <div class="dato"><span>Decisión de la F</span><span id="o-cam3" class="c-am"></span></div>
           <div class="dato"><span>Error estándar · gl</span><span id="o-ee3" class="mono"></span></div>
           <div class="dato"><span>Intervalo</span><span id="o-ic3" class="c-gr"></span></div>
           <div class="dato"><span>Con la otra fórmula</span><span id="o-otra3" class="c-tx2"></span></div>
@@ -521,7 +521,7 @@ function ejes(svg, sx, sy, o = {}) {
   if (o.ty) tx(g, sx.r[0] - (o.sinY ? 0 : 0), sy.r[1] - 12, o.ty, { "text-anchor": "start", "letter-spacing": ".12em", class: "ty" });
   return g;
 }
-// un rótulo que se sale del lienzo por un costado se corre hacia adentro (sobre todo en el celular)
+// un rótulo que sale del lienzo por un costado se desplaza hacia adentro (sobre todo en el celular)
 function adentro(svg, w) {
   for (const t of svg.querySelectorAll("text")) {
     if (t.hasAttribute("transform")) continue;
@@ -789,8 +789,8 @@ function pinta1() {
   salida("o-f1", `F<sub>${P1}</sub> = ${f(c.fi, 4)} · F<sub>${P2}</sub> = ${f(c.fs, 4)}`);
   salida("o-ic1", `${f(c.lo, 4)} ; ${f(c.hi, 4)}`); salida("o-dec1", d ? "t agrupada" : "t de Welch");
   salida("l1", `Con un nivel de confianza del ${niv(E1.nc)}, se estima que la varianza de los saldos de la agencia ${c.a} equivale a entre ${f(c.lo, 2)} y ${f(c.hi, 2)} veces la de la agencia ${c.b}. `
-    + (d ? "El intervalo contiene al 1, así que no hay evidencia de que las varianzas sean distintas. Los promedios se comparan con la t agrupada."
-      : `El intervalo no contiene al 1, así que las dos carteras no son igual de homogéneas. Los promedios se comparan con la t de Welch.`));
+    + (d ? "El intervalo contiene al 1. Por ello, no hay evidencia de que las varianzas sean distintas. Los promedios se comparan con la t agrupada."
+      : `El intervalo no contiene al 1. Por ello, las dos carteras no son igual de homogéneas. Los promedios se comparan con la t de Welch.`));
   g1.dibujar(); g1b.dibujar();
 }
 const rs1 = deslizador("s1a", v => { E1.s1 = v; pinta1(); }); deslizador("nc1", v => { E1.nc = v; pinta1(); });
@@ -809,8 +809,8 @@ function pinta2() {
   salida("o-ic2", `${P_(c.lo)} ; ${P_(c.hi)} puntos`);
   const dentro = c.lo <= 0 && 0 <= c.hi;
   salida("l2", (ok ? "" : "Alguna condición no se cumple: el intervalo con la normal no es confiable. ")
-    + (dentro ? `Con un nivel de confianza del ${niv(E2.nc)}, se estima que la diferencia entre la mora de la agencia Norte y la de la agencia Sur está entre ${P_(c.lo)} y ${P_(c.hi)} puntos porcentuales. El intervalo contiene al 0, así que no hay evidencia de que la mora de las dos agencias sea distinta.`
-      : c.lo > 0 ? `Con un nivel de confianza del ${niv(E2.nc)}, se estima que la mora de la agencia Norte supera a la de la agencia Sur entre ${P_(c.lo)} y ${P_(c.hi)} puntos porcentuales. El intervalo no contiene al 0, así que hay evidencia de que la mora de las dos agencias es distinta. Pero es tan ancho que no permite decir por cuántos puntos difieren con precisión.`
+    + (dentro ? `Con un nivel de confianza del ${niv(E2.nc)}, se estima que la diferencia entre la mora de la agencia Norte y la de la agencia Sur está entre ${P_(c.lo)} y ${P_(c.hi)} puntos porcentuales. El intervalo contiene al 0. Por ello, no hay evidencia de que la mora de las dos agencias sea distinta.`
+      : c.lo > 0 ? `Con un nivel de confianza del ${niv(E2.nc)}, se estima que la mora de la agencia Norte supera a la de la agencia Sur entre ${P_(c.lo)} y ${P_(c.hi)} puntos porcentuales. El intervalo no contiene al 0. Por ello, hay evidencia de que la mora de las dos agencias es distinta. Sin embargo, es tan ancho que no permite precisar por cuántos puntos difieren con precisión.`
       : `Con un nivel de confianza del ${niv(E2.nc)}, se estima que la mora de la agencia Sur supera a la de la agencia Norte entre ${P_(-c.hi)} y ${P_(-c.lo)} puntos porcentuales.`));
   g2.dibujar();
 }
@@ -836,7 +836,7 @@ function pinta3() {
   salida("o-ic3", `${m2(x.lo)} ; ${m2(x.hi)} soles`); salida("o-otra3", E3.otra ? `${y.tipo}: ${m2(y.lo)} ; ${m2(y.hi)}` : "—");
   salida("f3", `(${miles(c.A.xb)} − ${miles(c.B.xb)}) ± t<sub>${P}; ${x.g}</sub> · ${f(x.ee, 4)} = ${miles(x.d)} ± ${f(x.t, 4)} · ${f(x.ee, 4)} = ${miles(x.d)} ± ${m2(x.t * x.ee)}`);
   const dentro = x.lo <= 0 && 0 <= x.hi;
-  salida("l3", dentro ? `Con un nivel de confianza del ${niv(E3.nc)}, se estima que la diferencia entre el saldo promedio de la agencia ${c.a} y el de la agencia ${c.b} está entre ${m2(x.lo)} y ${m2(x.hi)} soles. El intervalo contiene al 0, así que no se puede afirmar que los saldos promedio difieran.`
+  salida("l3", dentro ? `Con un nivel de confianza del ${niv(E3.nc)}, se estima que la diferencia entre el saldo promedio de la agencia ${c.a} y el de la agencia ${c.b} está entre ${m2(x.lo)} y ${m2(x.hi)} soles. El intervalo contiene al 0. Por ello, no se puede afirmar que los saldos promedio difieran.`
     : `Con un nivel de confianza del ${niv(E3.nc)}, se estima que el saldo promedio de la agencia ${c.a} supera al de la agencia ${c.b} entre ${m2(x.lo)} y ${m2(x.hi)} soles. El intervalo no contiene al 0.`
     + (E3.otra ? ` La otra fórmula daría un intervalo distinto: por eso la F se resuelve primero.` : ""));
   g3.dibujar();
@@ -852,9 +852,9 @@ const MOD = ["La primera es mayor", "No hay evidencia de diferencia", "La segund
 const PREG = [
   ["IC 95 % de μ<sub>Norte</sub> − μ<sub>Sur</sub> = [64.20 ; 775.80] soles.", 0, "Todo el intervalo está por encima de 0: el saldo promedio del Norte es mayor."],
   ["IC 95 % de μ<sub>Centro</sub> − μ<sub>Sur</sub> = [−89.74 ; 539.74] soles.", 1, "El intervalo contiene al 0: no hay evidencia de que los saldos promedio difieran."],
-  ["IC 90 % de σ²<sub>Norte</sub> / σ²<sub>Sur</sub> = [1.30 ; 3.93].", 0, "Es un cociente: se compara con 1. Todo el intervalo está por encima de 1, así que los saldos del Norte son más dispersos."],
+  ["IC 90 % de σ²<sub>Norte</sub> / σ²<sub>Sur</sub> = [1.30 ; 3.93].", 0, "Es un cociente: se compara con 1. Todo el intervalo está por encima de 1. Por ello, los saldos del Norte son más dispersos."],
   ["IC 95 % de π<sub>Norte</sub> − π<sub>Sur</sub> = [3.20 ; 42.51] puntos porcentuales.", 0, "Todo el intervalo está por encima de 0: la mora del Norte es mayor, aunque el intervalo es muy ancho."],
-  ["IC 95 % de μ<sub>A</sub> − μ<sub>B</sub> = [−9.47 ; −0.53] minutos de despacho de dos almacenes.", 2, "Todo el intervalo está por debajo de 0: el tiempo promedio del almacén B es mayor, así que A despacha más rápido."],
+  ["IC 95 % de μ<sub>A</sub> − μ<sub>B</sub> = [−9.47 ; −0.53] minutos de despacho de dos almacenes.", 2, "Todo el intervalo está por debajo de 0: el tiempo promedio del almacén B es mayor. Por ello, A despacha más rápido."],
   ["IC 90 % de σ²<sub>Centro</sub> / σ²<sub>Sur</sub> = [0.69 ; 2.24].", 1, "El intervalo contiene al 1: no hay evidencia de varianzas distintas, y se usa la t agrupada."],
 ];
 const RES4 = PREG.map(() => null);

@@ -162,7 +162,7 @@ input[type=range]:disabled{opacity:.3}
   border:1px dashed var(--tx2);border-radius:2px;padding:1px 7px;vertical-align:middle;margin-left:6px}
 .ilus[hidden]{display:none}
 .nota{font-size:14px;color:var(--tx2);margin:12px 0 0;line-height:1.55}
-/* hipótesis con llave dibujada en SVG: la llave mide lo mismo que las dos filas */
+/* hipótesis con llave dibujada en SVG: la llave tiene la altura de las dos filas */
 .hip{display:flex;align-items:stretch;gap:12px;font-family:var(--mono);font-size:15.5px;margin:0 0 18px}
 .hip .llave{position:relative;width:12px;flex:none}
 .hip .llave svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -285,12 +285,12 @@ svg .lbl{fill:var(--tx)}
       </div>
       <div class="leyenda" aria-label="Código de color">
         <span><i style="background:var(--cy)"></i>la variable y su densidad</span>
-        <span><i style="background:var(--am)"></i>lo que se mueve</span>
+        <span><i style="background:var(--am)"></i>los controles</span>
         <span><i style="background:var(--vi)"></i>simulación</span>
         <span><i style="background:var(--gr)"></i>resultado</span>
-        <span><i style="background:var(--rd)"></i>lo que se descarta</span>
+        <span><i style="background:var(--rd)"></i>los valores descartados</span>
       </div>
-      <p class="nota">Financiera Cumbre del Sur S.A.C.: X es el tiempo de respuesta a una solicitud de crédito, en días. Lo marcado como <span class="ilus" style="margin:0">ilustrativo</span> es una simulación. Avanza con las flechas, el teclado o deslizando.</p>
+      <p class="nota">Financiera Cumbre del Sur S.A.C.: X es el tiempo de respuesta a una solicitud de crédito, en días. Los elementos marcados como <span class="ilus" style="margin:0">ilustrativo</span> corresponden a simulaciones. Avanza con las flechas, el teclado o deslizando.</p>
     </div>
   </div>
 </section>
@@ -326,7 +326,7 @@ svg .lbl{fill:var(--tx)}
 <section class="lamina" id="e2" data-corto="Condicional">
   <div class="dentro">
     <div class="cab"><span class="n">02</span><h2>Cuando ya se sabe algo</h2>
-      <p class="frase">Si la solicitud ya lleva c días sin respuesta, lo anterior a c se descarta y el denominador deja de ser 1.</p></div>
+      <p class="frase">Si la solicitud lleva c días sin respuesta, se descartan los valores menores que c y el denominador deja de ser 1.</p></div>
     <div class="grid">
       <div class="panel"><h3>P(X ≤ d | X &gt; c) = P(c &lt; X ≤ d) / P(X &gt; c)</h3><div class="chart" id="g2"></div></div>
       <div class="col">
@@ -348,7 +348,7 @@ svg .lbl{fill:var(--tx)}
 <section class="lamina" id="e3" data-corto="Percentil">
   <div class="dentro">
     <div class="cab"><span class="n">03</span><h2>El percentil: el plazo del aviso</h2>
-      <p class="frase">Ahora se da la probabilidad y se despeja el valor. La ecuación tiene dos raíces y solo una cae en el recorrido.</p></div>
+      <p class="frase">En el percentil se da la probabilidad y se despeja el valor. La ecuación tiene dos raíces y solo una cae en el recorrido.</p></div>
     <div class="grid">
       <div class="panel"><h3>EL VALOR QUE DEJA EL p % A SU IZQUIERDA</h3><div class="chart" id="g3"></div></div>
       <div class="col">
@@ -382,7 +382,7 @@ svg .lbl{fill:var(--tx)}
           <h3>EL INGRESO ESPERADO POR SOLICITUD</h3>
           <div class="ctrl"><div class="fila"><label for="t4">Plazo prometido</label><output id="o-t4" class="c-am"></output></div>
             <input type="range" id="t4" class="r-am" min="2" max="9" step="0.5" value="5"></div>
-          <div class="ctrl"><div class="fila"><label for="r4">Devolución si se pasa</label><output id="o-r4" class="c-am"></output></div>
+          <div class="ctrl"><div class="fila"><label for="r4">Devolución por retraso</label><output id="o-r4" class="c-am"></output></div>
             <input type="range" id="r4" class="r-am" min="0" max="120" step="10" value="40"></div>
           <div class="dato"><span>P(X &gt; plazo)</span><span id="o-px4" class="c-rd"></span></div>
           <div class="dato"><span>Ingreso esperado E(I)</span><span id="o-ei4" class="c-gr"></span></div>
@@ -617,7 +617,7 @@ function ejes(svg, sx, sy, o = {}) {
   if (o.ty) tx(g, sx.r[0] - (o.sinY ? 0 : 0), sy.r[1] - 12, o.ty, { "text-anchor": "start", "letter-spacing": ".12em", class: "ty" });
   return g;
 }
-// un rótulo que se sale del lienzo por un costado se corre hacia adentro (sobre todo en el celular)
+// un rótulo que sale del lienzo por un costado se desplaza hacia adentro (sobre todo en el celular)
 function adentro(svg, w) {
   for (const t of svg.querySelectorAll("text")) {
     if (t.hasAttribute("transform")) continue;
@@ -929,7 +929,7 @@ function pinta2() {
     ? `Si la solicitud ya lleva ${f(E2.c, 1)} días, ya no puede responderse antes. Elige un plazo d mayor que c.`
     : (E2.c === 0 ? `Con c = 0 no se sabe nada adicional: el denominador es 1 y la probabilidad es P(X ≤ ${f(E2.d, 1)}) = ${f(num, 4)}.`
       : `De las solicitudes que llegan al día ${f(E2.c, 1)} sin respuesta, el ${pct(pc)} se responde antes del día ${f(E2.d, 1)}. `
-      + `Sin la condición, la probabilidad del mismo tramo sería ${f(num, 4)}. La condición la sube porque descarta las solicitudes que ya se respondieron.`));
+      + `Sin la condición, la probabilidad del mismo tramo sería ${f(num, 4)}. La condición aumenta la probabilidad porque excluye las solicitudes ya respondidas.`));
   g2.dibujar();
 }
 deslizador("c2", v => { E2.c = v; pinta2(); }); deslizador("d2", v => { E2.d = v; pinta2(); });
@@ -994,7 +994,7 @@ function pinta4() {
   salida("o-px4", f(px, 4)); salida("o-ei4", sol(ei)); salida("o-mes4", "S/" + NB + miles(600 * ei));
   salida("l4a", eq ? `La lámina se equilibra en E(X) = ${f(EX, 4)} días. En promedio, una respuesta tarda ${f(EX, 2)} días, es decir, 3 días y 8 horas.`
     : `Mueve el apoyo hasta que la lámina quede horizontal. Antes, predice: ¿el equilibrio queda a la izquierda o a la derecha de 5 días?`);
-  salida("l4b", `Cada solicitud deja, en promedio, ${sol(ei)}, porque en el ${pct(px)} de los casos la respuesta pasa de ${f(E4.t, 1)} días y se devuelven S/${NB}${E4.r}. `
+  salida("l4b", `Cada solicitud deja, en promedio, ${sol(ei)}, porque en el ${pct(px)} de los casos la respuesta supera los ${f(E4.t, 1)} días y se devuelven S/${NB}${E4.r}. `
     + `Un mes de 600 solicitudes se presupuesta en S/${NB}${miles(600 * ei)}.`);
   g4.dibujar();
 }
@@ -1021,7 +1021,7 @@ function pinta5() {
   const lo = Math.max(0, EX - E5.k * SX), hi = Math.min(10, EX + E5.k * SX), pb = FX(hi) - FX(lo);
   salida("o-ex2", f(R.ex2, 4)); salida("o-v5", f(R.vx, 4) + NB + "días²"); salida("o-s5", dias(SX, 4)); salida("o-cv5", pct(R.cvx / 100));
   salida("o-k5", `k = ${f(E5.k, 2)}`); salida("o-pb5", f(pb, 4));
-  salida("l5", `Una respuesta típica se aparta ${f(SX, 2)} días del promedio de ${f(EX, 2)} días. El coeficiente de variación es ${pct(R.cvx / 100)}: la dispersión es casi tan grande como el promedio, así que el proceso es muy irregular. `
+  salida("l5", `Una respuesta típica se aparta ${f(SX, 2)} días del promedio de ${f(EX, 2)} días. El coeficiente de variación es ${pct(R.cvx / 100)}: la dispersión es casi tan grande como el promedio. Por ello, el proceso es muy irregular. `
     + `Entre ${f(lo, 2)} y ${f(hi, 2)} días se responde el ${pct(pb)} de las solicitudes.`);
   g5.dibujar();
 }
@@ -1051,7 +1051,7 @@ function pinta6() {
   salida("o-my6", sol(muY)); salida("o-sy6", sol(sY)); salida("o-cvc6", pct(cvc)); salida("o-cvy6", pct(cvy));
   const caso = Math.abs(E6.a - R.a) < 1e-9 && E6.b === R.b, sube = cvy > cvc + 1e-12, igual = Math.abs(cvy - cvc) < 1e-12;
   salida("l6", `El costo promedio pasa de S/${NB}48.00 a ${sol(muY)} y la desviación estándar pasa de S/${NB}6.00 a ${sol(sY)}. `
-    + (igual ? `El CV no cambia: ${pct(cvy)}.` : `El CV ${sube ? "sube" : "baja"} de ${pct(cvc)} a ${pct(cvy)}: el costo queda ${sube ? "menos parejo, no más" : "más parejo"}.`)
+    + (igual ? `El CV no cambia: ${pct(cvy)}.` : `El CV ${sube ? "aumenta" : "disminuye"} de ${pct(cvc)} a ${pct(cvy)}: el costo queda ${sube ? "menos parejo, no más" : "más parejo"}.`)
     + (caso ? " Por eso se recomienda el sistema por el ahorro, pero se advierte que el costo será más variable en términos relativos." : "")
     + (E6.b !== 0 ? ` La constante b no cambia la desviación estándar, pero sí cambia el CV, porque cambia el promedio.` : ""));
   g6.dibujar();
@@ -1103,11 +1103,11 @@ pinta7();
 // ═══ síntesis ═══
 const NODOS = [
   { id: "f", c: "cy", k: "DENSIDAD", t: "f(x): el área\nes probabilidad", q: "¿Qué tan probable es un tramo de tiempos?", r: `P(2 ≤ X ≤ 5) = ${f(R.p25, 4)}. Un valor exacto tiene probabilidad cero.` },
-  { id: "c", c: "vi", k: "CONDICIONAL", t: "Lo que ya\nse sabe", q: "Si ya lleva 2 días, ¿qué tan probable es que se responda antes del día 5?", r: `P(X ≤ 5 | X > 2) = ${f(R.pcond, 4)}.` },
+  { id: "c", c: "vi", k: "CONDICIONAL", t: "Con información\nprevia", q: "Si ya lleva 2 días, ¿qué tan probable es que se responda antes del día 5?", r: `P(X ≤ 5 | X > 2) = ${f(R.pcond, 4)}.` },
   { id: "p", c: "am", k: "PERCENTIL", t: "El valor de un\nporcentaje", q: "¿Qué plazo puede prometer el aviso, si se acepta incumplir a lo más el 10 % de las veces?", r: `El percentil 90 es ${f(R.p90, 2)} días: el aviso puede prometer 7 días.` },
   { id: "e", c: "gr", k: "VALOR ESPERADO", t: "El promedio\nponderado", q: "¿Cuánto tarda en promedio una respuesta? ¿Cuánto deja una solicitud?", r: `E(X) = ${f(EX, 2)} días. E(I) = S/${NB}${f(R.ei, 2)}.` },
   { id: "v", c: "rd", k: "DISPERSIÓN", t: "σ y el\ncoeficiente CV", q: "¿Cuánto se aparta una respuesta típica del promedio?", r: `σ = ${f(SX, 2)} días y CV = ${pct(R.cvx / 100)}.` },
-  { id: "y", c: "am", k: "TRANSFORMACIÓN", t: "Y = aC + b", q: "Con el sistema automático, ¿el costo queda más parejo?", r: `E(Y) = S/${NB}${f(R.muY, 2)} y σ = S/${NB}${f(R.sY, 2)}, pero el CV sube a ${pct(R.cvy / 100)}: queda menos parejo.` },
+  { id: "y", c: "am", k: "TRANSFORMACIÓN", t: "Y = aC + b", q: "Con el sistema automático, ¿el costo queda más parejo?", r: `E(Y) = S/${NB}${f(R.muY, 2)} y σ = S/${NB}${f(R.sY, 2)}, pero el CV aumenta a ${pct(R.cvy / 100)}: el costo queda menos parejo.` },
   { id: "F", c: "gr", k: "ACUMULADA", t: "F(x) = P(X ≤ x)", q: "¿Qué proporción se responde en x días o menos?", r: `F(5) = ${f(FX(5), 4)}. Un tramo se calcula como F(b) − F(a).` },
 ];
 cadena($("#flujo"), $("#detalle"), NODOS.map(n => ({ ...n, d: `<div class="cap">${n.k}</div><p class="q">${n.q}</p><p class="r">${n.r}</p>` })));
@@ -1116,8 +1116,8 @@ $("#sintesis").innerHTML = NODOS.map(n => `<div><div class="cap">${n.k}</div><p 
 // ═══ 08 · qué pide el gerente ═══
 cuestionario($("#quiz"), $("#lq"), ["Probabilidad", "Probabilidad condicional", "Percentil", "Valor esperado", "Desviación estándar"], [
   ["¿Qué proporción de las solicitudes se responde en menos de 3 días?", 0, `Se da un valor y se pide una proporción: P(X &lt; 3) = F(3) = ${f(FX(3), 2)}.`],
-  ["¿En qué plazo se responde el 90&nbsp;% de las solicitudes?", 2, `Se da la proporción y se pide el valor: se despeja x de F(x) = 0.90 y sale ${f(R.p90, 2)} días.`],
-  ["Una solicitud ya lleva 2 días sin respuesta. ¿Qué probabilidad hay de que se responda antes del día 5?", 1, `Ya se sabe algo y el denominador deja de ser 1: P(X &lt; 5 | X &gt; 2) = ${f(FX(5) - FX(2), 2)} / ${f(1 - FX(2), 2)} = ${f((FX(5) - FX(2)) / (1 - FX(2)), 4)}.`],
+  ["¿En qué plazo se responde el 90&nbsp;% de las solicitudes?", 2, `Se da la proporción y se pide el valor: se despeja x de F(x) = 0.90 y se obtiene ${f(R.p90, 2)} días.`],
+  ["Una solicitud ya lleva 2 días sin respuesta. ¿Qué probabilidad hay de que se responda antes del día 5?", 1, `Se dispone de información previa y el denominador deja de ser 1: P(X &lt; 5 | X &gt; 2) = ${f(FX(5) - FX(2), 2)} / ${f(1 - FX(2), 2)} = ${f((FX(5) - FX(2)) / (1 - FX(2)), 4)}.`],
   ["¿Cuántos días tarda, en promedio, una solicitud?", 3, `Es el promedio ponderado por la densidad: E(X) = ${f(EX, 2)} días.`],
   ["¿Cuánto se aparta una respuesta típica del promedio?", 4, `σ = √V(X) = ${f(SX, 2)} días, en las mismas unidades que X.`],
   ["¿Qué proporción de las solicitudes tarda más de 8 días?", 0, `P(X &gt; 8) = 1 − F(8) = ${f(1 - FX(8), 2)}.`],
