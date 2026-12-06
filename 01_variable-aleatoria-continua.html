@@ -1,0 +1,1138 @@
+<!doctype html>
+<html lang="es">
+<!-- Autor: Mg. Dante Reynaldo Baldeon Molleda · Principal Data Scientist · Lead Advanced Analytics & AI
+   LinkedIn: https://www.linkedin.com/in/dante-baldeon-molleda/ · GitHub: https://github.com/DBaldeonM
+   Material del curso Estadística Inferencial. Las empresas y los datos de los casos son ficticios, con fines académicos.
+   © Dante Reynaldo Baldeon Molleda · Licencia CC BY-NC-ND 4.0: https://creativecommons.org/licenses/by-nc-nd/4.0/ -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variable aleatoria continua · Estadística Inferencial</title>
+<meta name="description" content="Variable aleatoria continua con el tiempo de respuesta a una solicitud de crédito: la función de densidad como área, las probabilidades y los percentiles, el valor esperado, la varianza y la función acumulativa.">
+<meta name="author" content="Mg. Dante Reynaldo Baldeon Molleda">
+<link rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/">
+<meta name="theme-color" content="#03040A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&family=Sora:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+/* ═══ sistema de diseño · versión horizontal ═══════════════════════════════════════════════════════════════
+   Paleta y significado de los acentos del docente; tipografía más grande y con jerarquía; láminas que se recorren
+   de izquierda a derecha; paneles de 1 px con esquinas tipo HUD; grillas punteadas; sin sombras ni emojis. */
+:root{
+  --c:#FFB23F; --bg:#03040A; --panel:#080A13; --panel2:#0C0F1B; --tx:#F1F3FA; --tx2:#8A91AB; --tx3:#5E6680;
+  --l1:rgba(255,255,255,.10); --l2:rgba(255,255,255,.16); --l3:rgba(255,255,255,.22);
+  --cy:#46DFFF; --am:#FFB23F; --vi:#A184FF; --gr:#3DFFA6; --rd:#FF4D6D;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:'Sora',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --barra:58px; --pie:64px;
+  --fs-display:clamp(42px,6.2vw,86px); --fs-h2:clamp(28px,3.3vw,46px); --fs-lead:clamp(16.5px,1.45vw,20px);
+  --fs-body:16.5px; --fs-label:12.5px; --fs-read:15.5px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--sans);font-weight:300;font-size:var(--fs-body);line-height:1.6;
+  -webkit-font-smoothing:antialiased;overflow:hidden;
+  background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 56px),
+                   repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 56px)}
+#fondo{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+a{color:inherit}
+sub,sup{font-size:.72em;line-height:0}
+button{font:inherit}
+.cap{font-family:var(--mono);font-size:var(--fs-label);font-weight:400;letter-spacing:.14em;color:var(--tx2)}
+.num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.c-cy{color:var(--cy)} .c-am{color:var(--am)} .c-vi{color:var(--vi)} .c-gr{color:var(--gr)} .c-rd{color:var(--rd)} .c-tx2{color:var(--tx2)}
+
+/* ── barra superior: marca y etapas ── */
+.barra{position:fixed;top:0;left:0;right:0;height:var(--barra);z-index:30;display:flex;align-items:center;gap:18px;padding:0 20px;
+  background:rgba(3,4,10,.88);border-bottom:1px solid var(--l1);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.barra .marca{font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--tx2);white-space:nowrap}
+.barra .marca b{color:var(--tx);font-weight:400}
+.barra .indice{font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--tx2);text-decoration:none;white-space:nowrap;
+  border:1px solid var(--l2);border-radius:2px;padding:5px 9px}
+.barra .indice:hover,.barra .indice:focus-visible{color:var(--cy);border-color:var(--cy);outline:none}
+.barra .marca a{color:inherit;text-decoration:none}.barra .marca a:hover b,.barra .marca a:focus-visible b{color:var(--cy)}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;justify-content:flex-start}
+.tabs > :first-child{margin-left:auto} .tabs > :last-child{margin-right:auto}
+.tabs::-webkit-scrollbar{display:none}
+.tab{display:flex;align-items:center;gap:8px;background:none;border:0;border-bottom:1px solid transparent;color:var(--tx2);
+  padding:8px 11px;cursor:pointer;white-space:nowrap;font-size:14px}
+.tab b{font-family:var(--mono);font-weight:400;font-size:12px;color:var(--tx3)}
+.tab:hover{color:var(--tx)}
+.tab.activa{color:var(--tx);border-bottom-color:var(--tx)}
+@media (max-width:1440px) and (min-width:901px){.tab{padding:8px 8px;gap:6px;font-size:13.5px}.barra{gap:12px}}
+.tab.activa b{color:var(--tx)}
+.tab:focus-visible{outline:1px dashed var(--tx2);outline-offset:2px}
+
+/* ── la pista horizontal ── */
+.pista{position:fixed;top:var(--barra);bottom:var(--pie);left:0;right:0;z-index:1;display:flex;overflow-x:auto;overflow-y:hidden;
+  scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.pista::-webkit-scrollbar{display:none}
+.lamina{flex:0 0 100%;width:100%;height:100%;overflow-y:auto;overflow-x:hidden;scroll-snap-align:start;scroll-snap-stop:always}
+.dentro{max-width:1320px;margin:0 auto;padding:30px 40px 34px}
+
+/* ── pie: anterior, contador, siguiente ── */
+.pie{position:fixed;left:0;right:0;bottom:0;height:var(--pie);z-index:30;display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;background:rgba(3,4,10,.92);border-top:1px solid var(--l1);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.flecha{display:flex;align-items:center;gap:10px;background:rgba(3,4,10,.86);border:1px solid var(--l2);border-radius:2px;color:var(--tx);
+  padding:10px 16px;min-height:44px;cursor:pointer;font-size:14px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.flecha:hover{border-color:var(--tx2)}
+.flecha:disabled{opacity:.25;cursor:default}
+.flecha .k{font-family:var(--mono);font-size:12px;color:var(--tx2)}
+.flecha:focus-visible{outline:1px dashed var(--tx2);outline-offset:2px}
+.contador{font-family:var(--mono);font-size:13px;color:var(--tx2);letter-spacing:.12em;background:rgba(3,4,10,.86);padding:6px 10px;border-radius:2px}
+.contador b{color:var(--tx);font-weight:400}
+.progreso{position:fixed;top:var(--barra);left:0;height:1px;background:var(--tx);z-index:31;transition:width .35s ease}
+
+/* ── portada ── */
+.portada .dentro{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;align-items:center;min-height:100%}
+.portada h1{font-weight:200;font-size:var(--fs-display);line-height:1.02;letter-spacing:-.02em;margin:14px 0 18px}
+.autor{display:flex;flex-direction:column;gap:2px;margin:0 0 24px;padding:2px 0 2px 14px;border-left:1px solid var(--l3)}
+.autor .nombre{font-size:18px;font-weight:400;color:var(--tx)}
+.autor .rol{font-size:14.5px;color:var(--tx2)}
+.autor .red{font-family:var(--mono);font-size:12.5px;letter-spacing:.06em;color:var(--tx2);margin-top:5px}
+.autor .red a{color:var(--cy);text-decoration:none;border-bottom:1px dotted currentColor}
+.nota a{color:var(--cy);text-decoration:none;border-bottom:1px dotted currentColor}.nota a:hover,.nota a:focus-visible{color:var(--tx);border-bottom-style:solid}
+.autor .red a:hover,.autor .red a:focus-visible{color:var(--tx);border-bottom-style:solid}
+.tesis{font-size:var(--fs-lead);max-width:640px;margin:0 0 26px;color:var(--tx)}
+.formula{display:inline-block;font-family:var(--mono);font-weight:300;font-size:clamp(14px,1.55vw,19px);border:1px solid var(--l2);
+  border-radius:3px;background:var(--panel);padding:14px 18px;max-width:100%;overflow-x:auto;white-space:normal;line-height:1.75}
+.formula .f{white-space:nowrap}   /* una fórmula no se parte; entre fórmulas, sí (antes quedaban cortadas a la derecha) */
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.kpi{position:relative;border:1px solid var(--l1);border-radius:3px;background:rgba(8,10,19,.85);padding:20px 20px 18px}
+.kpi .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:clamp(30px,3.4vw,46px);font-weight:300;margin:10px 0 4px;white-space:nowrap;line-height:1.05}
+.kpi .u{font-size:14px;color:var(--tx2);line-height:1.45}
+.leyenda{display:flex;flex-wrap:wrap;gap:10px 22px;margin:26px 0 0}
+.leyenda span{font-size:14px;color:var(--tx2);display:inline-flex;align-items:center;gap:9px}
+.leyenda i{display:inline-block;width:10px;height:10px;border-radius:2px}
+.empezar{margin-top:28px}
+
+/* ── cabecera de una etapa ── */
+.cab{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 22px;align-items:end;margin:0 0 24px}
+.cab .n{grid-row:span 2;font-family:var(--mono);font-weight:300;font-size:clamp(40px,4.4vw,64px);line-height:.9;color:transparent;
+  -webkit-text-stroke:1px var(--tx3)}
+.cab h2{font-weight:200;font-size:var(--fs-h2);line-height:1.1;margin:0;letter-spacing:-.01em}
+.cab .frase{color:var(--tx2);font-size:var(--fs-lead);max-width:900px;margin:4px 0 0;line-height:1.5}
+
+/* ── paneles con esquinas tipo HUD ── */
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr);gap:22px;align-items:start}
+.grid.mitades{grid-template-columns:repeat(2,minmax(0,1fr))}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.panel{position:relative;border:1px solid var(--l1);border-radius:3px;background:rgba(8,10,19,.88);padding:20px}
+.panel::before,.panel::after{content:"";position:absolute;width:12px;height:12px;pointer-events:none}
+.panel::before{top:-1px;left:-1px;border-top:1px solid var(--tx2);border-left:1px solid var(--tx2)}
+.panel::after{bottom:-1px;right:-1px;border-bottom:1px solid var(--tx2);border-right:1px solid var(--tx2)}
+.panel h3,.rotulo{margin:0 0 14px;font-family:var(--mono);font-weight:400;font-size:var(--fs-label);letter-spacing:.14em;color:var(--tx2);line-height:1.5}
+.panel h3::before,.rotulo::before{content:"";width:6px;height:6px;background:var(--tx2);display:inline-block;vertical-align:middle;margin:0 10px 2px 0}
+.chart{width:100%;position:relative}
+.chart svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.ctrl{margin:0 0 20px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .fila{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 6px}
+.ctrl .fila label{font-size:15.5px}
+.ctrl .fila output{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:16px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--l3);border-radius:1px}
+input[type=range]::-moz-range-track{height:2px;background:var(--l3);border-radius:1px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-9px;border-radius:50%;
+  background:var(--bg);border:1px solid var(--c);box-shadow:inset 0 0 0 5px var(--c)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--bg);border:1px solid var(--c);box-shadow:inset 0 0 0 5px var(--c)}
+input[type=range]:focus-visible{outline:1px dashed var(--tx2);outline-offset:2px}
+input[type=range]:disabled{opacity:.3}
+.r-cy{--c:var(--cy)} .r-am{--c:var(--am)} .r-vi{--c:var(--vi)} .r-gr{--c:var(--gr)} .r-rd{--c:var(--rd)}
+.botones{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 0}
+.btn{font-family:var(--mono);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--tx);background:transparent;
+  border:1px solid var(--l3);border-radius:2px;padding:11px 16px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--tx2)}
+.btn:focus-visible{outline:1px dashed var(--tx2);outline-offset:2px}
+.btn.vi{border-color:var(--vi);color:var(--vi)} .btn.gr{border-color:var(--gr);color:var(--gr)}
+.btn.am{border-color:var(--am);color:var(--am)} .btn.cy{border-color:var(--cy);color:var(--cy)}
+.btn.chico{padding:7px 12px;min-height:36px;font-size:12px;letter-spacing:.08em}
+.btn[aria-pressed=true]{background:rgba(255,255,255,.07);border-color:var(--tx)}
+.btn[aria-pressed=false]{color:var(--tx2);border-color:var(--l2)}
+.btn.cy[aria-pressed=true]{background:rgba(70,223,255,.12);border-color:var(--cy);color:var(--cy)}
+.btn:disabled{opacity:.3;cursor:default}
+.interruptor{display:block;position:relative;padding:2px 0 2px 50px;min-height:24px;font-size:15.5px;cursor:pointer;margin:0 0 16px;user-select:none}
+.interruptor input{position:absolute;opacity:0;width:1px;height:1px}
+.interruptor .pista2{width:36px;height:20px;border:1px solid var(--l3);border-radius:10px;position:absolute;left:0;top:3px}
+.interruptor .pista2::after{content:"";position:absolute;top:4px;left:4px;width:10px;height:10px;border-radius:50%;background:var(--tx2)}
+.interruptor input:checked + .pista2{border-color:var(--tx)}
+.interruptor input:checked + .pista2::after{left:20px;background:var(--tx)}
+.interruptor input:focus-visible + .pista2{outline:1px dashed var(--tx2);outline-offset:2px}
+.lectura{border-left:2px solid var(--gr);padding:4px 0 4px 16px;margin:0;font-size:16.5px;line-height:1.6}
+.lectura + .lectura{margin-top:12px}
+.lectura.rd{border-left-color:var(--rd)}
+.lectura p{margin:0 0 10px} .lectura p:last-child{margin:0}
+.dato{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:10px 0;border-bottom:1px dashed var(--l2);font-size:15.5px}
+.dato:last-child{border-bottom:0}
+.dato span:last-child{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right;font-size:var(--fs-read)}
+.grande{font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:300;font-size:clamp(34px,3.6vw,48px);line-height:1.05}
+.ilus{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--tx2);
+  border:1px dashed var(--tx2);border-radius:2px;padding:1px 7px;vertical-align:middle;margin-left:6px}
+.ilus[hidden]{display:none}
+.nota{font-size:14px;color:var(--tx2);margin:12px 0 0;line-height:1.55}
+/* hipótesis con llave dibujada en SVG: la llave tiene la altura de las dos filas */
+.hip{display:flex;align-items:stretch;gap:12px;font-family:var(--mono);font-size:15.5px;margin:0 0 18px}
+.hip .llave{position:relative;width:12px;flex:none}
+.hip .llave svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hip .llave path{fill:none;stroke:var(--tx2);stroke-width:1.3}
+.hip .filas{display:flex;flex-direction:column;gap:6px;padding:3px 0}
+.tabla{width:100%;border-collapse:collapse;font-size:14.5px}
+.tabla th{font-family:var(--mono);font-weight:400;font-size:11.5px;letter-spacing:.12em;color:var(--tx2);text-align:right;padding:9px 10px;border-bottom:1px solid var(--l2);white-space:nowrap}
+.tabla th:first-child,.tabla td:first-child{text-align:left}
+.tabla td{padding:10px;border-bottom:1px dashed var(--l1);text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.tabla td:first-child{font-family:var(--sans)}
+.tabla tr.sel td{background:rgba(255,255,255,.04)}
+.desplaza{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--l3);border-radius:2px;padding:7px 10px;
+  font-family:var(--mono);font-size:12.5px;white-space:nowrap;transform:translate(-50%,-118%);z-index:5}
+.tip[hidden]{display:none}
+.solo-movil{display:none}
+
+/* ── svg ── */
+svg text{font-family:var(--mono)}
+/* el color y el tamaño por defecto no pisan los atributos fill y font-size de cada texto */
+svg text:not([fill]){fill:var(--tx2)} svg text:not([font-size]){font-size:12.5px}
+svg .eje line{stroke:var(--l3)}
+svg line.rej{stroke:var(--l2);stroke-dasharray:3 5}
+svg .lbl{fill:var(--tx)}
+
+/* ── cierre y flujo ── */
+.flujo{position:relative;border:1px solid var(--l1);border-radius:3px;background:rgba(8,10,19,.88);padding:12px 0}
+.flujo svg{display:block;width:100%;height:auto}
+.flujo .nodo{cursor:pointer}
+.flujo .nodo rect{fill:var(--bg);stroke-width:1}
+.flujo .nodo:focus{outline:none}
+.flujo .nodo:focus-visible rect,.flujo .nodo.sel rect{stroke-width:2}
+.flujo .nodo text{font-family:var(--sans);font-size:14px;fill:var(--tx)}
+.flujo .nodo text.k{font-family:var(--mono);font-size:11px;letter-spacing:.14em;fill:var(--tx2)}
+.flujo path.con{fill:none;stroke:var(--l3);stroke-width:1;stroke-dasharray:4 5;animation:flujo 1.6s linear infinite}
+@keyframes flujo{to{stroke-dashoffset:-18}}
+.detalle{min-height:96px;margin:18px 0 0}
+.q{font-size:17px;margin:8px 0 0;color:var(--tx)}
+.r{font-size:15px;color:var(--tx2);margin:6px 0 0}
+.sintesis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 0}
+.sintesis > div{position:relative;border:1px solid var(--l1);border-radius:3px;background:rgba(8,10,19,.88);padding:16px 18px}
+
+@media (max-width:1100px){ .sintesis{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:900px){
+  :root{--barra:52px;--pie:60px;--fs-body:16px}
+  .dentro{padding:20px 16px 28px}
+  .portada .dentro{grid-template-columns:minmax(0,1fr);gap:26px;align-items:start}
+  .grid,.grid.mitades{grid-template-columns:minmax(0,1fr)}
+  .sintesis{grid-template-columns:minmax(0,1fr)}
+  .barra{gap:10px;padding:0 10px}
+  .barra .marca{display:none}
+  .tabs{justify-content:flex-start}
+  .tab span{display:none}
+  .tab.activa span{display:inline}
+  .flecha .t{display:none}
+  .solo-movil{display:inline}
+  .cab{gap:2px 14px}
+  svg text:not([font-size]){font-size:12px}
+}
+@media (max-height:800px) and (min-width:901px){
+  .dentro{padding-top:18px;padding-bottom:22px}
+  .cab{margin-bottom:14px} .cab h2{font-size:clamp(26px,2.7vw,38px)} .cab .frase{font-size:16px} .cab .n{font-size:46px}
+  .panel{padding:16px} .ctrl{margin-bottom:12px} .dato{padding:7px 0} .col{gap:14px} .grid{gap:18px}
+  .portada h1{font-size:clamp(40px,5.2vw,70px)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+/* ── preguntas de opción (qué modelo, qué prueba): una tarjeta por enunciado ── */
+.quiz{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px}
+.quiz .q{position:relative;border:1px solid var(--l1);border-radius:3px;background:var(--panel);padding:18px 20px}
+.quiz .q .num{font-family:var(--mono);font-size:12.5px;letter-spacing:.14em;color:var(--tx2)}
+.quiz .q p{margin:6px 0 12px;font-size:16px;line-height:1.5}
+.quiz .opc{display:flex;flex-wrap:wrap;gap:8px}
+.quiz .opc button{font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;background:none;color:var(--tx);border:1px solid var(--l2);
+  border-radius:2px;padding:8px 12px;cursor:pointer}
+.quiz .opc button:hover,.quiz .opc button:focus-visible{border-color:var(--cy);outline:none}
+.quiz .opc button.ok{border-color:var(--gr);color:var(--gr)}
+.quiz .opc button.no{border-color:var(--rd);color:var(--rd)}
+.quiz .fb{margin:12px 0 0;font-size:15px;line-height:1.5;color:var(--tx2)}
+.quiz .q.bien{border-color:rgba(61,255,166,.45)} .quiz .q.mal{border-color:rgba(255,77,109,.45)}
+@media (max-width:900px){.quiz{grid-template-columns:minmax(0,1fr)}}
+/* ── selector segmentado (elegir una distribución, un modelo o una prueba) ── */
+.seg{display:flex;flex-wrap:wrap;gap:0;margin:0 0 16px;border:1px solid var(--l2);border-radius:2px;width:max-content;max-width:100%}
+.seg button{background:none;border:0;border-right:1px solid var(--l2);color:var(--tx2);padding:9px 14px;cursor:pointer;font-size:14.5px}
+.seg button:last-child{border-right:0}
+.seg button:hover,.seg button:focus-visible{color:var(--tx);outline:none}
+.seg button.activo{color:var(--bg);background:var(--am)}
+.ov{text-decoration:overline;text-decoration-thickness:1px;font-style:normal}
+
+</style>
+</head>
+<body>
+<canvas id="fondo" aria-hidden="true"></canvas>
+<header class="barra">
+  <div class="marca"><a href="index.html" title="Todas las semanas"><b>ESTADÍSTICA INFERENCIAL</b></a> · SEMANA 1</div>
+  <nav class="tabs" id="tabs" aria-label="Etapas"></nav>
+  <a class="indice" href="index.html" title="Todas las semanas">ÍNDICE</a>
+</header>
+<div class="progreso" id="progreso"></div>
+
+<main class="pista" id="pista">
+
+<section class="lamina portada" id="inicio" data-corto="Inicio">
+  <div class="dentro">
+    <div>
+      <div class="cap">UNIDAD I · SEMANA 1</div>
+      <h1>Variable aleatoria continua</h1>
+      <div class="autor"><span class="nombre">Mg. Dante Reynaldo Baldeon Molleda</span><span class="rol">Principal Data Scientist · Lead Advanced Analytics &amp; AI</span><span class="red"><a href="https://www.linkedin.com/in/dante-baldeon-molleda/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/DBaldeonM" target="_blank" rel="noopener">GitHub</a></span></div>
+      <p class="tesis">Una variable continua no se cuenta: se mide. Su probabilidad no está en los valores sino en los tramos, y se calcula como un área bajo la función de densidad.</p>
+      <div class="formula" id="formula"></div>
+      <div><button class="btn gr empezar" data-ir="1">Empezar →</button></div>
+    </div>
+    <div>
+      <div class="kpis">
+        <div class="kpi panel"><div class="cap">RECORRIDO</div><div class="v c-cy">0 a 10</div><div class="u">días de respuesta a una solicitud</div></div>
+        <div class="kpi panel"><div class="cap">PROMEDIO E(X)</div><div class="v c-gr" id="k-ex"></div><div class="u">días</div></div>
+        <div class="kpi panel"><div class="cap">PERCENTIL 90</div><div class="v c-am" id="k-p90"></div><div class="u">días: el plazo del aviso</div></div>
+        <div class="kpi panel"><div class="cap">DESVIACIÓN σ</div><div class="v c-rd" id="k-s"></div><div class="u">días</div></div>
+      </div>
+      <div class="leyenda" aria-label="Código de color">
+        <span><i style="background:var(--cy)"></i>la variable y su densidad</span>
+        <span><i style="background:var(--am)"></i>los controles</span>
+        <span><i style="background:var(--vi)"></i>simulación</span>
+        <span><i style="background:var(--gr)"></i>resultado</span>
+        <span><i style="background:var(--rd)"></i>los valores descartados</span>
+      </div>
+      <p class="nota">Financiera Cumbre del Sur S.A.C.: X es el tiempo de respuesta a una solicitud de crédito, en días. Los elementos marcados como <span class="ilus" style="margin:0">ilustrativo</span> corresponden a simulaciones. Avanza con las flechas, el teclado o deslizando.</p>
+    </div>
+  </div>
+</section>
+
+<section class="lamina" id="e1" data-corto="Densidad">
+  <div class="dentro">
+    <div class="cab"><span class="n">01</span><h2>La probabilidad es un área</h2>
+      <p class="frase">Una densidad puede subir y bajar. Mueve los límites a y b: la probabilidad de que X caiga en el tramo es el área bajo la curva entre a y b.</p></div>
+    <div class="grid">
+      <div class="panel"><h3 id="t1"></h3>
+        <div class="seg" id="seg1" role="group" aria-label="Densidad"><button type="button" data-m="curva" class="activo">Una densidad cualquiera</button><button type="button" data-m="caso">La densidad del caso</button></div>
+        <div class="chart" id="g1"></div></div>
+      <div class="col">
+        <div class="panel">
+          <div class="ctrl"><div class="fila"><label for="a1">Límite inferior a</label><output id="o-a1" class="c-am"></output></div>
+            <input type="range" id="a1" class="r-am" min="0" max="10" step="0.1" value="2"></div>
+          <div class="ctrl"><div class="fila"><label for="b1">Límite superior b</label><output id="o-b1" class="c-am"></output></div>
+            <input type="range" id="b1" class="r-am" min="0" max="10" step="0.1" value="5"></div>
+          <div class="dato"><span>P(a ≤ X ≤ b)</span><span id="o-p1" class="c-gr"></span></div>
+          <div class="dato"><span>Área total bajo f</span><span class="c-cy">1</span></div>
+        </div>
+        <div class="panel">
+          <div class="botones"><button class="btn vi" id="sim1">Simular 200 solicitudes</button><button class="btn" id="borra1">Borrar</button></div>
+          <div class="dato" style="margin-top:10px"><span>Solicitudes simuladas <span class="ilus">ilustrativo</span></span><span id="o-n1" class="c-vi"></span></div>
+          <div class="dato"><span>Proporción entre a y b</span><span id="o-f1" class="c-vi"></span></div>
+        </div>
+        <p class="lectura" id="l1"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="lamina" id="e2" data-corto="Condicional">
+  <div class="dentro">
+    <div class="cab"><span class="n">02</span><h2>Cuando ya se sabe algo</h2>
+      <p class="frase">Si la solicitud lleva c días sin respuesta, se descartan los valores menores que c y el denominador deja de ser 1.</p></div>
+    <div class="grid">
+      <div class="panel"><h3>P(X ≤ d | X &gt; c) = P(c &lt; X ≤ d) / P(X &gt; c)</h3><div class="chart" id="g2"></div></div>
+      <div class="col">
+        <div class="panel">
+          <div class="ctrl"><div class="fila"><label for="c2">Días que ya lleva c</label><output id="o-c2" class="c-am"></output></div>
+            <input type="range" id="c2" class="r-am" min="0" max="8" step="0.5" value="2"></div>
+          <div class="ctrl"><div class="fila"><label for="d2">Plazo d</label><output id="o-d2" class="c-am"></output></div>
+            <input type="range" id="d2" class="r-am" min="0.5" max="10" step="0.5" value="5"></div>
+          <div class="dato"><span>Numerador P(c &lt; X ≤ d)</span><span id="o-num2" class="c-gr"></span></div>
+          <div class="dato"><span>Denominador P(X &gt; c)</span><span id="o-den2"></span></div>
+          <div class="dato"><span>P(X ≤ d | X &gt; c)</span><span id="o-pc2" class="c-gr"></span></div>
+        </div>
+        <p class="lectura" id="l2"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="lamina" id="e3" data-corto="Percentil">
+  <div class="dentro">
+    <div class="cab"><span class="n">03</span><h2>El percentil: el plazo del aviso</h2>
+      <p class="frase">En el percentil se da la probabilidad y se despeja el valor. La ecuación tiene dos raíces y solo una cae en el recorrido.</p></div>
+    <div class="grid">
+      <div class="panel"><h3>EL VALOR QUE DEJA EL p % A SU IZQUIERDA</h3><div class="chart" id="g3"></div></div>
+      <div class="col">
+        <div class="panel">
+          <div class="ctrl"><div class="fila"><label for="p3">Proporción que se cumple p</label><output id="o-p3" class="c-am"></output></div>
+            <input type="range" id="p3" class="r-am" min="0.05" max="0.99" step="0.01" value="0.90"></div>
+          <div class="dato"><span>Ecuación F(c) = p</span><span id="o-eq3" class="mono"></span></div>
+          <div class="dato"><span>Raíz válida</span><span id="o-r3" class="c-gr"></span></div>
+          <div class="dato"><span>Raíz fuera del recorrido</span><span id="o-r3b" class="c-rd"></span></div>
+          <div class="dato"><span>Se incumple</span><span id="o-inc3" class="c-rd"></span></div>
+        </div>
+        <label class="interruptor"><input type="checkbox" id="sw-prom3"><span class="pista2"></span>Comparar con prometer el promedio</label>
+        <p class="lectura" id="l3"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="lamina" id="e4" data-corto="Valor esperado">
+  <div class="dentro">
+    <div class="cab"><span class="n">04</span><h2>El valor esperado: el punto de equilibrio</h2>
+      <p class="frase">E(X) es el promedio ponderado por la densidad. Si la curva fuera una lámina, E(X) sería el punto donde se equilibra.</p></div>
+    <div class="grid">
+      <div class="panel"><h3>LA DENSIDAD SOBRE UN APOYO</h3><div class="chart" id="g4"></div>
+        <div class="ctrl" style="margin-top:8px"><div class="fila"><label for="m4">Posición del apoyo</label><output id="o-m4" class="c-am"></output></div>
+          <input type="range" id="m4" class="r-am" min="0.5" max="8" step="0.01" value="5"></div>
+        <div class="botones"><button class="btn gr" id="eq4">Equilibrar</button></div>
+      </div>
+      <div class="col">
+        <div class="panel">
+          <h3>EL INGRESO ESPERADO POR SOLICITUD</h3>
+          <div class="ctrl"><div class="fila"><label for="t4">Plazo prometido</label><output id="o-t4" class="c-am"></output></div>
+            <input type="range" id="t4" class="r-am" min="2" max="9" step="0.5" value="5"></div>
+          <div class="ctrl"><div class="fila"><label for="r4">Devolución por retraso</label><output id="o-r4" class="c-am"></output></div>
+            <input type="range" id="r4" class="r-am" min="0" max="120" step="10" value="40"></div>
+          <div class="dato"><span>P(X &gt; plazo)</span><span id="o-px4" class="c-rd"></span></div>
+          <div class="dato"><span>Ingreso esperado E(I)</span><span id="o-ei4" class="c-gr"></span></div>
+          <div class="dato"><span>Un mes de 600 solicitudes</span><span id="o-mes4" class="c-gr"></span></div>
+        </div>
+        <p class="lectura" id="l4a"></p>
+        <p class="lectura" id="l4b"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="lamina" id="e5" data-corto="Varianza">
+  <div class="dentro">
+    <div class="cab"><span class="n">05</span><h2>La varianza y la desviación estándar</h2>
+      <p class="frase">La varianza promedia las desviaciones al cuadrado. La desviación estándar vuelve a días y responde cuánto se aparta una respuesta típica del promedio.</p></div>
+    <div class="grid">
+      <div class="panel"><h3>EL PROMEDIO Y LA DISPERSIÓN</h3><div class="chart" id="g5"></div></div>
+      <div class="col">
+        <div class="panel">
+          <div class="dato"><span>E(X²)</span><span id="o-ex2" class="c-cy"></span></div>
+          <div class="dato"><span>V(X) = E(X²) − [E(X)]²</span><span id="o-v5"></span></div>
+          <div class="dato"><span>σ = √V(X)</span><span id="o-s5" class="c-gr"></span></div>
+          <div class="dato"><span>CV = σ / μ</span><span id="o-cv5" class="c-am"></span></div>
+        </div>
+        <div class="panel">
+          <div class="ctrl"><div class="fila"><label for="k5">Ancho de la banda μ ± kσ</label><output id="o-k5" class="c-am"></output></div>
+            <input type="range" id="k5" class="r-am" min="0.25" max="2.5" step="0.05" value="1"></div>
+          <div class="dato"><span>P(μ − kσ ≤ X ≤ μ + kσ)</span><span id="o-pb5" class="c-gr"></span></div>
+        </div>
+        <p class="lectura" id="l5"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="lamina" id="e6" data-corto="Y = aC + b">
+  <div class="dentro">
+    <div class="cab"><span class="n">06</span><h2>Cuando el proceso cambia</h2>
+      <p class="frase">Si Y = aC + b, el promedio se transforma igual que la variable, la desviación estándar solo se multiplica por |a| y la constante b no cambia la dispersión.</p></div>
+    <div class="grid">
+      <div class="panel"><h3>EL COSTO DE EVALUAR UNA SOLICITUD · μ ± σ</h3><div class="chart" id="g6"></div></div>
+      <div class="col">
+        <div class="panel">
+          <div class="ctrl"><div class="fila"><label for="a6">Factor a</label><output id="o-a6" class="c-am"></output></div>
+            <input type="range" id="a6" class="r-am" min="0.5" max="1.5" step="0.05" value="0.8"></div>
+          <div class="ctrl"><div class="fila"><label for="b6">Constante b</label><output id="o-b6" class="c-am"></output></div>
+            <input type="range" id="b6" class="r-am" min="-20" max="20" step="1" value="-8"></div>
+          <div class="dato"><span>E(Y) = a · E(C) + b</span><span id="o-my6" class="c-gr"></span></div>
+          <div class="dato"><span>σ<sub>Y</sub> = |a| · σ<sub>C</sub></span><span id="o-sy6" class="c-gr"></span></div>
+          <div class="dato"><span>CV de hoy</span><span id="o-cvc6" class="c-cy"></span></div>
+          <div class="dato"><span>CV con el sistema</span><span id="o-cvy6" class="c-am"></span></div>
+        </div>
+        <div class="botones"><button class="btn" id="caso6">Volver al caso</button></div>
+        <p class="lectura" id="l6"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="lamina" id="e7" data-corto="Acumulada">
+  <div class="dentro">
+    <div class="cab"><span class="n">07</span><h2>La función de distribución acumulada</h2>
+      <p class="frase">La misma variable vista de dos maneras: el área de f hasta x es la altura de F en x.</p></div>
+    <div class="grid mitades">
+      <div class="panel"><h3>DENSIDAD f(x) · EL ÁREA</h3><div class="chart" id="g7a"></div></div>
+      <div class="panel"><h3>ACUMULADA F(x) = P(X ≤ x) · LA ALTURA</h3><div class="chart" id="g7b"></div></div>
+    </div>
+    <div class="grid" style="margin-top:14px">
+      <div class="panel">
+        <div class="ctrl"><div class="fila"><label for="x7">Valor x</label><output id="o-x7" class="c-am"></output></div>
+          <input type="range" id="x7" class="r-am" min="0" max="10" step="0.1" value="5"></div>
+        <label class="interruptor"><input type="checkbox" id="sw-ab7"><span class="pista2"></span>Un tramo: P(a &lt; X ≤ x) = F(x) − F(a), con a = 2</label>
+      </div>
+      <p class="lectura" id="l7"></p>
+    </div>
+  </div>
+</section>
+
+<section class="lamina" id="e8" data-corto="¿Qué se pide?">
+  <div class="dentro">
+    <div class="cab"><span class="n">08</span><h2>¿Qué pide el gerente?</h2>
+      <p class="frase">La frase decide la herramienta. Si se da un valor y se pide una proporción, es una probabilidad. Si se da la proporción y se pide el valor, es un percentil.</p></div>
+    <div class="quiz" id="quiz"></div>
+    <p class="lectura" id="lq" style="margin-top:18px"></p>
+  </div>
+</section>
+
+<section class="lamina" id="cierre" data-corto="Síntesis">
+  <div class="dentro">
+    <div class="cab"><span class="n">09</span><h2>Qué pregunta responde cada herramienta</h2>
+      <p class="frase">Toca un nodo para ver su pregunta y su resultado en el caso.</p></div>
+    <div class="flujo" id="flujo"></div>
+    <div class="panel detalle" id="detalle" aria-live="polite"></div>
+    <div class="sintesis" id="sintesis"></div>
+    <p class="nota" style="margin-top:22px">Elaborado por Mg. Dante Reynaldo Baldeon Molleda · Principal Data Scientist · Lead Advanced Analytics &amp; AI · Estadística Inferencial. La empresa Financiera Cumbre del Sur S.A.C. y sus datos son ficticios, elaborados con fines académicos. © Dante Reynaldo Baldeon Molleda. Obra bajo licencia <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es" target="_blank" rel="license noopener">CC BY-NC-ND 4.0</a>: se puede compartir citando al autor, sin fines comerciales y sin modificaciones.</p>
+  </div>
+</section>
+
+</main>
+
+<nav class="pie" aria-label="Navegación">
+  <button class="flecha" id="ant" type="button"><span aria-hidden="true">←</span><span class="t"></span></button>
+  <span class="contador" id="contador"></span>
+  <button class="flecha" id="sig" type="button"><span class="t"></span><span aria-hidden="true">→</span></button>
+</nav>
+
+<script>
+"use strict";
+const DATA = {};
+const REF = {"ex": 3.3333333333333335, "ex2": 16.666666666666668, "vx": 5.555555555555555, "sx": 2.3570226039551585, "cvx": 70.71067811865476, "p90": 6.837722339831621, "p25": 0.39, "pcond": 0.609375, "ei": 110.0, "muC": 48.0, "sC": 6.0, "a": 0.8, "b": -8.0, "muY": 30.400000000000006, "sY": 4.800000000000001, "cvy": 15.789473684210526, "cvc": 12.5};
+// ═══ común a las dos páginas ═══════════════════════════════════════════════════════════════════════
+const MENOS = "−", NB = " ";
+const REDUCIDO = matchMedia("(prefers-reduced-motion: reduce)");
+
+// ── distribuciones (Lanczos + beta incompleta regularizada) ──
+function lgamma(x) {
+  const c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059,
+    12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+  if (x < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * x)) - lgamma(1 - x);
+  x -= 1; let a = c[0]; const t = x + 7.5;
+  for (let i = 1; i < 9; i++) a += c[i] / (x + i);
+  return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+}
+function betacf(a, b, x) {
+  const FP = 1e-300; let qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap;
+  if (Math.abs(d) < FP) d = FP; d = 1 / d; let h = d;
+  for (let m = 1; m <= 400; m++) {
+    const m2 = 2 * m; let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FP) d = FP; c = 1 + aa / c; if (Math.abs(c) < FP) c = FP; d = 1 / d; h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FP) d = FP; c = 1 + aa / c; if (Math.abs(c) < FP) c = FP; d = 1 / d;
+    const del = d * c; h *= del; if (Math.abs(del - 1) < 3e-16) break;
+  }
+  return h;
+}
+function ibeta(x, a, b) {
+  if (x <= 0) return 0; if (x >= 1) return 1;
+  const bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+  return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b;
+}
+const tdos = (t, gl) => ibeta(gl / (gl + t * t), gl / 2, 0.5);              // valor p bilateral de la t
+const tcdf = (t, gl) => t >= 0 ? 1 - tdos(t, gl) / 2 : tdos(t, gl) / 2;
+const tpdf = (t, gl) => Math.exp(lgamma((gl + 1) / 2) - lgamma(gl / 2) - 0.5 * Math.log(gl * Math.PI) - (gl + 1) / 2 * Math.log(1 + t * t / gl));
+function tinv(p, gl) { let lo = -60, hi = 60; for (let i = 0; i < 120; i++) { const m = (lo + hi) / 2; if (tcdf(m, gl) < p) lo = m; else hi = m; } return (lo + hi) / 2; }
+const fsup = (f, d1, d2) => f <= 0 ? 1 : ibeta(d2 / (d2 + d1 * f), d2 / 2, d1 / 2);   // P(F > f)
+const fpdf = (f, d1, d2) => f <= 0 ? 0 : Math.exp(0.5 * (d1 * Math.log(d1 * f) + d2 * Math.log(d2) - (d1 + d2) * Math.log(d1 * f + d2))
+  - Math.log(f) - (lgamma(d1 / 2) + lgamma(d2 / 2) - lgamma((d1 + d2) / 2)));
+function finv(p, d1, d2) { let lo = 0, hi = 1e4; for (let i = 0; i < 120; i++) { const m = (lo + hi) / 2; if (1 - fsup(m, d1, d2) < p) lo = m; else hi = m; } return (lo + hi) / 2; }
+
+// ── azar reproducible (solo para lo ilustrativo) ──
+// normal estándar y chi-cuadrada (unidades I a VI)
+function erf(x) { const s = Math.sign(x); x = Math.abs(x); const t = 1 / (1 + 0.3275911 * x);
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return s * y; }
+function ncdf(z) {                                            // Φ(z) con precisión de 1e-12 (serie y fracción continua de la gamma)
+  if (z === 0) return 0.5; const p = gammainc(0.5, z * z / 2) / 2; return z > 0 ? 0.5 + p : 0.5 - p; }
+const npdf = z => Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI);
+function ninv(p) { let lo = -12, hi = 12; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (ncdf(m) < p) lo = m; else hi = m; } return (lo + hi) / 2; }
+function gammainc(a, x) {                                     // P(a, x), gamma incompleta regularizada inferior
+  if (x <= 0) return 0;
+  if (x < a + 1) { let s = 1 / a, d = s, ap = a; for (let n = 0; n < 500; n++) { ap += 1; d *= x / ap; s += d; if (Math.abs(d) < Math.abs(s) * 1e-15) break; }
+    return s * Math.exp(-x + a * Math.log(x) - lgamma(a)); }
+  let b = x + 1 - a, c = 1 / 1e-300, d = 1 / b, h = d;
+  for (let i = 1; i < 500; i++) { const an = -i * (i - a); b += 2; d = an * d + b; if (Math.abs(d) < 1e-300) d = 1e-300; c = b + an / c; if (Math.abs(c) < 1e-300) c = 1e-300; d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 1e-15) break; }
+  return 1 - Math.exp(-x + a * Math.log(x) - lgamma(a)) * h;
+}
+const chicdf = (x, gl) => gammainc(gl / 2, x / 2);
+const chipdf = (x, gl) => x <= 0 ? 0 : Math.exp((gl / 2 - 1) * Math.log(x) - x / 2 - gl / 2 * Math.log(2) - lgamma(gl / 2));
+function chiinv(p, gl) { let lo = 0, hi = gl + 60 * Math.sqrt(2 * gl) + 60; for (let i = 0; i < 120; i++) { const m = (lo + hi) / 2; if (chicdf(m, gl) < p) lo = m; else hi = m; } return (lo + hi) / 2; }
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function normal(rnd) { let u = 0; while (u === 0) u = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rnd()); }
+
+// ── mínimos cuadrados: b = (X′X)⁻¹X′y ──
+function inversa(M) {
+  const n = M.length, A = M.map((r, i) => [...r, ...Array.from({ length: n }, (_, j) => i === j ? 1 : 0)]);
+  for (let c = 0; c < n; c++) {
+    let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]]; const d = A[c][c];
+    for (let j = 0; j < 2 * n; j++) A[c][j] /= d;
+    for (let r = 0; r < n; r++) if (r !== c) { const f = A[r][c]; for (let j = 0; j < 2 * n; j++) A[r][j] -= f * A[c][j]; }
+  }
+  return A.map(r => r.slice(n));
+}
+function mco(cols, y) {
+  const n = y.length, k = cols.length, p = k + 1, X = (i, j) => j === 0 ? 1 : cols[j - 1][i];
+  const A = Array.from({ length: p }, () => new Array(p).fill(0)), v = new Array(p).fill(0);
+  for (let i = 0; i < n; i++) for (let a = 0; a < p; a++) { const xa = X(i, a); v[a] += xa * y[i]; for (let b = 0; b < p; b++) A[a][b] += xa * X(i, b); }
+  const inv = inversa(A), b = inv.map(r => r.reduce((s, ri, j) => s + ri * v[j], 0));
+  const yb = y.reduce((s, t) => s + t, 0) / n; let sce = 0, sct = 0; const yh = [], e = [];
+  for (let i = 0; i < n; i++) { let f = 0; for (let a = 0; a < p; a++) f += b[a] * X(i, a); yh.push(f); e.push(y[i] - f); sce += (y[i] - f) ** 2; sct += (y[i] - yb) ** 2; }
+  const gl = n - k - 1, cme = sce / gl, scr = sct - sce, r2 = k ? scr / sct : 0, r2a = 1 - (1 - r2) * (n - 1) / gl;
+  const ee = b.map((_, a) => Math.sqrt(cme * inv[a][a])), t = b.map((bi, a) => bi / ee[a]);
+  return { b, ee, t, p: t.map(ti => tdos(Math.abs(ti), gl)), sce, scr, sct, r2, r2a, s: Math.sqrt(cme), F: k ? (scr / k) / cme : NaN, gl, k, n, yh, e, yb };
+}
+const media = a => a.reduce((s, v) => s + v, 0) / a.length;
+const desv = a => { const m = media(a); return Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / (a.length - 1)); };
+function correl(a, b) { const ma = media(a), mb = media(b); let sab = 0, saa = 0, sbb = 0; for (let i = 0; i < a.length; i++) { sab += (a[i] - ma) * (b[i] - mb); saa += (a[i] - ma) ** 2; sbb += (b[i] - mb) ** 2; } return sab / Math.sqrt(saa * sbb); }
+
+// ── formato: punto decimal, signo menos tipográfico, espacio antes de % ──
+const f = (x, d = 4) => !isFinite(x) ? "—" : (x < 0 && Math.abs(x) >= 0.5 * 10 ** -d ? MENOS : "") + Math.abs(x).toFixed(d);
+const pct = (x, d = 2) => f(100 * x, d) + NB + "%";
+const miles = x => { const s = Math.round(Math.abs(x)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, NB); return (x < 0 ? MENOS : "") + s; };
+const usd = x => "US$" + NB + miles(x * 1000);              // de miles de US$ a dólares
+const pj = p => p < 0.001 ? "< .001" : p.toFixed(3);        // valor p como lo muestra jamovi
+const pv = p => p < 0.0001 ? "< 0.0001" : f(p, 4);
+const nivel = a => { const s = (100 * a).toFixed(1); return (s.endsWith(".0") ? s.slice(0, -2) : s) + NB + "%"; };
+function sub(base, s) { return `${base}<sub>${s}</sub>`; }
+
+// ── svg ──
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, at = {}, padre) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (padre) padre.appendChild(e); return e; }
+function tx(padre, x, y, s, at = {}) { const t = el("text", { x, y, ...at }, padre); t.textContent = s; return t; }
+function txs(padre, x, y, base, s, at = {}) {             // texto con subíndice: t₀.₉₈;₇₈ como en las láminas
+  const t = el("text", { x, y, ...at }, padre); t.appendChild(document.createTextNode(base));
+  const ts = el("tspan", { dy: 4, "font-size": "0.78em" }, t); ts.textContent = s;
+  const tr = el("tspan", { dy: -4 }, t); tr.textContent = "​"; return t;
+}
+function escala(d0, d1, r0, r1) { const g = v => r0 + (v - d0) * (r1 - r0) / (d1 - d0); g.inv = p => d0 + (p - r0) * (d1 - d0) / (r1 - r0); g.d = [d0, d1]; g.r = [r0, r1]; return g; }
+function marcas(a, b, n = 6) {
+  const paso0 = (b - a) / n, mag = 10 ** Math.floor(Math.log10(paso0)), err = paso0 / mag;
+  const paso = mag * (err >= 7.5 ? 10 : err >= 3.5 ? 5 : err >= 1.5 ? 2 : 1), out = [];
+  for (let v = Math.ceil(a / paso - 1e-9) * paso; v <= b + 1e-9; v += paso) out.push(+v.toFixed(10));
+  return out;
+}
+const fmMarca = v => { const s = Math.abs(v) >= 1000 ? Math.round(v).toString() : (+v.toFixed(4)).toString(); return s.replace("-", MENOS); };
+function ejes(svg, sx, sy, o = {}) {
+  const g = el("g", { class: "eje" }, svg);
+  for (const v of (o.mx || marcas(sx.d[0], sx.d[1], o.nx || 6))) { const x = sx(v); el("line", { x1: x, x2: x, y1: sy.r[0], y2: sy.r[1], class: "rej" }, g); tx(g, x, sy.r[0] + 17, (o.fx || fmMarca)(v), { "text-anchor": "middle" }); }
+  if (!o.sinY) for (const v of (o.my || marcas(sy.d[0], sy.d[1], o.ny || 5))) { const y = sy(v); el("line", { x1: sx.r[0], x2: sx.r[1], y1: y, y2: y, class: "rej" }, g); tx(g, sx.r[0] - 8, y + 4, (o.fy || fmMarca)(v), { "text-anchor": "end" }); }
+  el("line", { x1: sx.r[0], x2: sx.r[1], y1: sy.r[0], y2: sy.r[0] }, g);
+  if (o.tx) tx(g, sx.r[1], sy.r[0] + 36, o.tx, { "text-anchor": "end", "letter-spacing": ".12em" });
+  if (o.ty) tx(g, sx.r[0] - (o.sinY ? 0 : 0), sy.r[1] - 12, o.ty, { "text-anchor": "start", "letter-spacing": ".12em", class: "ty" });
+  return g;
+}
+// un rótulo que sale del lienzo por un costado se desplaza hacia adentro (sobre todo en el celular)
+function adentro(svg, w) {
+  for (const t of svg.querySelectorAll("text")) {
+    if (t.hasAttribute("transform")) continue;
+    let b; try { b = t.getBBox(); } catch (e) { continue; }
+    if (!b.width) continue;
+    const dx = b.x < 2 ? 2 - b.x : b.x + b.width > w - 2 ? w - 2 - (b.x + b.width) : 0;
+    if (dx) t.setAttribute("transform", `translate(${dx.toFixed(1)},0)`);
+  }
+  // el nombre del eje vertical cede su lugar si choca con un rótulo del gráfico (pasa en el celular)
+  const ty = svg.querySelector("text.ty"); if (!ty) return;
+  const a = ty.getBoundingClientRect();
+  for (const t of svg.querySelectorAll("text")) {
+    if (t === ty || !t.textContent.trim()) continue;
+    const c = t.getBoundingClientRect();
+    if (Math.min(a.right, c.right) - Math.max(a.left, c.left) > 2 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 2) { ty.setAttribute("visibility", "hidden"); return; }
+  }
+}
+const LIENZOS = [];
+function lienzo(cont, alto, dibujar) {
+  const svg = el("svg", { role: "img" }); cont.appendChild(svg);
+  const L = { svg, cont, w: 0, h: 0 };
+  L.dibujar = () => {
+    const w = Math.max(260, Math.round(cont.clientWidth)), h = typeof alto === "function" ? alto(w) : alto;
+    L.w = w; L.h = h; svg.setAttribute("viewBox", `0 0 ${w} ${h}`); svg.setAttribute("width", w); svg.setAttribute("height", h);
+    while (svg.firstChild) svg.removeChild(svg.firstChild); dibujar(svg, w, h, L); adentro(svg, w);
+  };
+  LIENZOS.push(L); L.dibujar();
+  let ancho = cont.clientWidth, pend = false;
+  new ResizeObserver(() => { if (Math.abs(cont.clientWidth - ancho) < 1 || pend) return; pend = true; requestAnimationFrame(() => { pend = false; ancho = cont.clientWidth; L.dibujar(); }); }).observe(cont);
+  return L;
+}
+function cercano(L, ev, puntos) {                          // el punto más cercano al toque o al cursor, en píxeles
+  const r = L.svg.getBoundingClientRect(), x = (ev.clientX - r.left) * L.w / r.width, y = (ev.clientY - r.top) * L.h / r.height;
+  let mejor = -1, dm = Infinity; puntos.forEach((p, i) => { const d = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (d < dm) { dm = d; mejor = i; } });
+  return { i: mejor, d: Math.sqrt(dm) };
+}
+// animación de un valor (instantánea con movimiento reducido)
+function animar(desde, hasta, ms, paso, fin) {
+  if (REDUCIDO.matches) { paso(hasta); if (fin) fin(); return; }
+  const t0 = performance.now();
+  const ir = now => { const u = Math.min(1, (now - t0) / ms), e = u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
+    paso(desde.map ? desde.map((d, i) => d + (hasta[i] - d) * e) : desde + (hasta - desde) * e); if (u < 1) requestAnimationFrame(ir); else if (fin) fin(); };
+  requestAnimationFrame(ir);
+}
+const $ = s => document.querySelector(s);
+function salida(id, s) { const o = document.getElementById(id); if (o) o.innerHTML = s; }
+function deslizador(id, cb) { const r = document.getElementById(id); r.addEventListener("input", () => cb(+r.value)); return r; }
+
+// ── fondo: red de partículas tenue (estática con movimiento reducido) ──
+(function fondo() {
+  const c = document.getElementById("fondo"), ctx = c.getContext("2d"); let W, H, P = [];
+  function init() {
+    const dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; c.width = W * dpr; c.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); const n = Math.round(Math.min(64, W * H / 24000)), rnd = mulberry32(7);
+    P = Array.from({ length: n }, () => ({ x: rnd() * W, y: rnd() * H, vx: (rnd() - .5) * .14, vy: (rnd() - .5) * .14 }));
+  }
+  function pinta() {
+    ctx.clearRect(0, 0, W, H);
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+      const d = Math.hypot(P[i].x - P[j].x, P[i].y - P[j].y); if (d < 140) { ctx.strokeStyle = `rgba(161,132,255,${.07 * (1 - d / 140)})`; ctx.beginPath(); ctx.moveTo(P[i].x, P[i].y); ctx.lineTo(P[j].x, P[j].y); ctx.stroke(); }
+    }
+    ctx.fillStyle = "rgba(241,243,250,.18)"; for (const p of P) { ctx.beginPath(); ctx.arc(p.x, p.y, 1, 0, 7); ctx.fill(); }
+  }
+  function mueve() { for (const p of P) { p.x += p.vx; p.y += p.vy; if (p.x < 0) p.x += W; if (p.x > W) p.x -= W; if (p.y < 0) p.y += H; if (p.y > H) p.y -= H; } pinta(); if (!REDUCIDO.matches) requestAnimationFrame(mueve); }
+  init(); pinta(); if (!REDUCIDO.matches) requestAnimationFrame(mueve);
+  let w0 = innerWidth; addEventListener("resize", () => { if (Math.abs(innerWidth - w0) < 40 && P.length) return; w0 = innerWidth; init(); pinta(); });
+})();
+
+// ── láminas de izquierda a derecha: pestañas, flechas, teclado, deslizar y ancla (#e3) ──
+const DECK = (function deck() {
+  const pista = $("#pista"); if (!pista) return null;
+  const L = [...pista.querySelectorAll(".lamina")], tabs = $("#tabs"), prog = $("#progreso");
+  const ant = $("#ant"), sig = $("#sig"), cont = $("#contador");
+  L.forEach((l, i) => {
+    const b = document.createElement("button"); b.className = "tab"; b.type = "button";
+    b.innerHTML = `<b>${String(i).padStart(2, "0")}</b><span>${l.dataset.corto}</span>`; b.addEventListener("click", () => ir(i)); tabs.appendChild(b);
+  });
+  let actual = -1;
+  function ir(i, suave = true) { i = Math.max(0, Math.min(L.length - 1, i)); pista.scrollTo({ left: i * pista.clientWidth, behavior: suave && !REDUCIDO.matches ? "smooth" : "auto" }); }
+  function marcar() {
+    const i = Math.round(pista.scrollLeft / Math.max(1, pista.clientWidth)); if (i === actual) return; actual = i;
+    [...tabs.children].forEach((t, k) => t.classList.toggle("activa", k === i));
+    const t = tabs.children[i]; tabs.scrollTo({ left: t.offsetLeft - tabs.clientWidth / 2 + t.clientWidth / 2, behavior: REDUCIDO.matches ? "auto" : "smooth" });
+    cont.innerHTML = `<b>${String(i).padStart(2, "0")}</b> / ${String(L.length - 1).padStart(2, "0")}`;
+    ant.disabled = i === 0; sig.disabled = i === L.length - 1;
+    ant.querySelector(".t").textContent = i > 0 ? L[i - 1].dataset.corto : "";
+    sig.querySelector(".t").textContent = i < L.length - 1 ? L[i + 1].dataset.corto : "";
+    prog.style.width = (100 * i / (L.length - 1)) + "%";
+    history.replaceState(null, "", "#" + L[i].id);
+  }
+  let reloj; pista.addEventListener("scroll", () => { clearTimeout(reloj); reloj = setTimeout(marcar, 70); }, { passive: true });
+  ant.addEventListener("click", () => ir(actual - 1)); sig.addEventListener("click", () => ir(actual + 1));
+  addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("input,select,textarea,.nodo")) return;
+    if (["ArrowRight", "PageDown"].includes(e.key)) { e.preventDefault(); ir(actual + 1); }
+    if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); ir(actual - 1); }
+  });
+  document.querySelectorAll("[data-ir]").forEach(b => b.addEventListener("click", () => ir(+b.dataset.ir)));
+  addEventListener("resize", () => ir(actual, false));
+  const h = location.hash.slice(1), k = L.findIndex(l => l.id === h);
+  requestAnimationFrame(() => { if (k > 0) ir(k, false); marcar(); });
+  return { ir };
+})();
+
+// ── diagrama de flujo: conexiones punteadas animadas y nodos con detalle ──
+function flujo(cont, detalle, nodos, cons, ancho = 1000, alto = 300) {
+  let selId = nodos[0].id;
+  const sel = id => { selId = id; cont.querySelectorAll(".nodo").forEach(g => g.classList.toggle("sel", g.dataset.id === id)); detalle.innerHTML = nodos.find(n => n.id === id).d; };
+  function dibujar() {
+    cont.innerHTML = "";
+    const angosto = cont.clientWidth < 720;
+    const N = {}, H = 70, W = 320;
+    const pos = angosto ? nodos.map((n, i) => ({ ...n, x: 16, y: 10 + i * (H + 26), w: W, h: H })) : nodos;
+    pos.forEach(n => N[n.id] = n);
+    const vw = angosto ? W + 32 : ancho, vh = angosto ? 10 + nodos.length * (H + 26) : alto;
+    const svg = el("svg", { viewBox: `0 0 ${vw} ${vh}`, role: "group", "aria-label": "Diagrama del proceso" }, cont);
+    const lineas = angosto ? pos.slice(1).map((n, i) => [pos[i].id, n.id]) : cons;
+    lineas.forEach(([a, b], i) => {
+      const A = N[a], B = N[b]; let d;
+      if (angosto) d = `M${A.x + A.w / 2},${A.y + A.h} L${B.x + B.w / 2},${B.y}`;
+      else { const x1 = A.x + A.w, y1 = A.y + A.h / 2, x2 = B.x, y2 = B.y + B.h / 2, mx = (x1 + x2) / 2; d = `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`; }
+      el("path", { d, class: "con" }, svg);
+      if (!REDUCIDO.matches) { const c = el("circle", { r: 2.4, fill: `var(--${B.c})`, opacity: .9 }, svg); el("animateMotion", { dur: "2.8s", repeatCount: "indefinite", path: d, begin: `${(i * .37) % 2.8}s` }, c); }
+    });
+    pos.forEach(n => {
+      const g = el("g", { class: "nodo", tabindex: 0, role: "button", "data-id": n.id, "aria-label": n.t.replace("\n", " ") }, svg);
+      el("rect", { x: n.x, y: n.y, width: n.w, height: n.h, rx: 3, stroke: `var(--${n.c})` }, g);
+      tx(g, n.x + 14, n.y + 20, n.k, { class: "k" });
+      (angosto ? [n.t.replace("\n", " ")] : n.t.split("\n")).forEach((l, j) => tx(g, n.x + 14, n.y + 42 + j * 18, l));
+      g.addEventListener("click", () => sel(n.id)); g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sel(n.id); } });
+    });
+    sel(selId);
+  }
+  dibujar();
+  let w0 = cont.clientWidth; new ResizeObserver(() => { if (Math.abs(cont.clientWidth - w0) < 2) return; w0 = cont.clientWidth; dibujar(); }).observe(cont);
+}
+// una fila de nodos conectados en orden (las páginas sin un diagrama propio)
+function cadena(cont, detalle, nodos) {
+  const n = nodos.length, gap = 18, w = 164, ancho = 20 + n * w + (n - 1) * gap;
+  const pos = nodos.map((nd, i) => ({ ...nd, x: 10 + i * (w + gap), y: 10, w, h: 70 }));
+  flujo(cont, detalle, pos, pos.slice(1).map((nd, i) => [pos[i].id, nd.id]), ancho, 90);
+}
+
+// ── una prueba de hipótesis: la curva bajo H₀, la región de rechazo, los valores críticos, el estadístico y, si se
+//    pide, el área del valor p (páginas 06 a 13) ──
+function prueba(svg, w, h, o) {
+  const mg = w < 520 ? { l: 46, r: 14, t: 34, b: 52 } : { l: 58, r: 20, t: 36, b: 54 };
+  const sx = escala(o.dom[0], o.dom[1], mg.l, w - mg.r), sy = escala(0, o.ymax, h - mg.b, mg.t);
+  const ml = (a, b, n) => Array.from({ length: n + 1 }, (_, k) => { const x = a + (b - a) * k / n; return [x, o.fn(x)]; });
+  const pts = P => P.map(([x, y]) => `${sx(x)},${sy(Math.min(y, o.ymax))}`).join(" ");
+  const zona = (a, b, at) => { a = Math.max(a, o.dom[0]); b = Math.min(b, o.dom[1]); if (b > a) el("polygon", { points: pts([[a, 0], ...ml(a, b, 60), [b, 0]]), ...at }, svg); };
+  ejes(svg, sx, sy, { tx: o.txEje || "", ty: "", ny: 3 });
+  tx(svg, mg.l, mg.t - 22, "DENSIDAD", { "letter-spacing": ".12em" });     // más arriba que los rótulos de los valores críticos
+  o.rech.forEach(([a, b]) => zona(a, b, { fill: "var(--rd)", "fill-opacity": .3 }));
+  (o.pval || []).forEach(([a, b]) => zona(a, b, { fill: "var(--am)", "fill-opacity": .45 }));
+  el("polyline", { points: pts(ml(o.dom[0], o.dom[1], 220)), fill: "none", stroke: "var(--cy)", "stroke-width": 2 }, svg);
+  o.crit.forEach(c => { if (c.v < o.dom[0] || c.v > o.dom[1]) return; el("line", { x1: sx(c.v), x2: sx(c.v), y1: sy(0), y2: mg.t + 4, stroke: "var(--rd)", "stroke-dasharray": "4 3" }, svg);
+    if (w < 520 && o.crit.length > 1) tx(svg, sx(c.v), mg.t - 4, f(c.v, 4), { "text-anchor": "middle", fill: "var(--rd)" });   // en el celular, solo el número
+    else txs(svg, sx(c.v), mg.t - 4, c.b, c.s + ` = ${f(c.v, 4)}`, { "text-anchor": "middle", fill: "var(--rd)" }); });
+  const e = Math.max(o.dom[0], Math.min(o.dom[1], o.est)), rech = o.rech.some(([a, b]) => o.est >= a && o.est <= b);
+  el("line", { x1: sx(e), x2: sx(e), y1: sy(0) + 8, y2: sy(Math.min(o.fn(e), o.ymax)) - 10, stroke: "var(--am)", "stroke-width": 2.5 }, svg);
+  el("circle", { cx: sx(e), cy: sy(0), r: 6, fill: rech ? "var(--rd)" : "var(--am)", stroke: "var(--bg)", "stroke-width": 2 }, svg);
+  const der = sx(e) < w * 0.72;
+  tx(svg, sx(e) + (der ? 8 : -8), sy(Math.min(o.fn(e), o.ymax)) - 14, `${o.nom} = ${f(o.est, 4)}`, { fill: "var(--am)", "text-anchor": der ? "start" : "end" });
+  return rech;
+}
+const P4 = p => f(p, 4).replace(/0+$/, "").replace(/\.$/, "");          // 0.96, 0.975 para los subíndices
+// ── pruebas con rangos (páginas 10 y 11): rangos con empates al promedio y aproximaciones normales ──
+function rangos(v) {
+  const o = v.map((x, i) => [x, i]).sort((a, b) => a[0] - b[0]), r = new Array(v.length);
+  for (let i = 0; i < o.length;) { let j = i; while (j + 1 < o.length && o[j + 1][0] === o[i][0]) j++; const m = (i + j) / 2 + 1; for (let k = i; k <= j; k++) r[o[k][1]] = m; i = j + 1; }
+  return r;
+}
+const empates = v => { const c = new Map(); v.forEach(x => c.set(x, (c.get(x) || 0) + 1)); return [...c.values()].reduce((s, t) => s + t ** 3 - t, 0); };
+function wilcoxonW(d) {                           // d: diferencias; se descartan las cero
+  const dd = d.filter(x => Math.abs(x) > 1e-12), n = dd.length, r = rangos(dd.map(Math.abs));
+  const W = dd.reduce((s, x, i) => s + (x > 0 ? r[i] : 0), 0), mu = n * (n + 1) / 4, sg = Math.sqrt(n * (n + 1) * (2 * n + 1) / 24 - empates(dd.map(Math.abs)) / 48);
+  return { n, W, r, d: dd, mu, sg, Z: (W - mu) / sg };
+}
+function mannWhitney(a, b) {                      // U del primer grupo
+  const n1 = a.length, n2 = b.length, N = n1 + n2, r = rangos([...a, ...b]), R1 = r.slice(0, n1).reduce((s, x) => s + x, 0), R2 = r.slice(n1).reduce((s, x) => s + x, 0);
+  const U = R1 - n1 * (n1 + 1) / 2, mu = n1 * n2 / 2, sg = Math.sqrt(n1 * n2 * (N + 1) / 12);   // la fórmula de la lámina, sin corrección por empates
+  return { U, R1, R2, r, mu, sg, Z: (U - mu) / sg };
+}
+function kruskal(G) {                             // H corregido por empates, como jamovi
+  const todos = G.flat(), N = todos.length, r = rangos(todos); let k0 = 0;
+  const R = G.map(g => { const s = r.slice(k0, k0 + g.length).reduce((a, b) => a + b, 0); k0 += g.length; return s; });
+  const H0 = 12 / (N * (N + 1)) * G.reduce((s, g, i) => s + R[i] ** 2 / g.length, 0) - 3 * (N + 1), C = 1 - empates(todos) / (N ** 3 - N);
+  return { H: H0 / C, Hsin: H0, R, r, gl: G.length - 1, p: 1 - chicdf(H0 / C, G.length - 1) };
+}
+
+// ── preguntas de opción (01, 04, 09, 14 y 15): una tarjeta por situación y la respuesta explicada al elegir ──
+function cuestionario(cont, lect, opciones, preguntas, guia, cierre) {
+  const res = preguntas.map(() => null);
+  cont.innerHTML = preguntas.map(([t], i) => `<div class="q"><div class="num">${String(i + 1).padStart(2, "0")}</div><p>${t}</p>`
+    + `<div class="opc">${opciones.map((m, j) => `<button type="button" data-i="${i}" data-j="${j}">${m}</button>`).join("")}</div><p class="fb" hidden></p></div>`).join("");
+  const pinta = () => { const r = res.filter(v => v !== null).length, b = res.filter(v => v).length;
+    lect.innerHTML = r ? `Respondiste ${r} de ${preguntas.length}: ${b} ${b === 1 ? "correcta" : "correctas"}. ${cierre}` : guia; };
+  cont.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const i = +b.dataset.i, j = +b.dataset.j, k = preguntas[i][1], ok = j === k, q = b.closest(".q");
+    q.querySelectorAll("button").forEach(x => x.classList.remove("ok", "no"));
+    b.classList.add(ok ? "ok" : "no"); if (!ok) q.querySelector(`button[data-j="${k}"]`).classList.add("ok");
+    q.classList.toggle("bien", ok); q.classList.toggle("mal", !ok);
+    const fb = q.querySelector(".fb"); fb.hidden = false; fb.innerHTML = (ok ? "Correcto. " : `Respuesta: ${opciones[k]}. `) + preguntas[i][2];
+    res[i] = ok; pinta();
+  });
+  pinta();
+}
+
+// ═══ semana 1 · variable aleatoria continua ═════════════════════════════════════════════════════
+// X = tiempo de respuesta a una solicitud de crédito, en días: f(x) = (10 − x)/50, 0 ≤ x ≤ 10.
+const R = REF;
+const fX = x => x < 0 || x > 10 ? 0 : (10 - x) / 50;
+const FX = x => x <= 0 ? 0 : x >= 10 ? 1 : (20 * x - x * x) / 100;
+const EX = R.ex, SX = R.sx;
+const marg = w => w < 520 ? { l: 46, r: 12, t: 30, b: 52 } : { l: 58, r: 18, t: 32, b: 54 };
+const alto = w => Math.round(Math.max(260, Math.min(w * (w < 600 ? 0.86 : 0.62), innerHeight - 330)));
+const dias = (x, d = 1) => f(x, d) + NB + "días";
+const sol = x => "S/" + NB + f(x, 2);
+// polígono del área bajo f entre a y b
+function area(g, sx, sy, a, b, at) {
+  if (b <= a) return;
+  const pts = [[a, 0]]; for (let k = 0; k <= 60; k++) { const x = a + (b - a) * k / 60; pts.push([x, fX(x)]); } pts.push([b, 0]);
+  el("polygon", { points: pts.map(([x, y]) => `${sx(x)},${sy(y)}`).join(" "), ...at }, g);
+}
+function curva(g, sx, sy, at = {}) {
+  el("polyline", { points: [[sx.d[0], 0], [0, 0], [0, fX(0)], [10, 0], [sx.d[1], 0]].map(([x, y]) => `${sx(x)},${sy(y)}`).join(" "),
+    fill: "none", stroke: "var(--cy)", "stroke-width": 2, ...at }, g);
+}
+const ejesF = (svg, sx, sy) => ejes(svg, sx, sy, { tx: "X · DÍAS", ty: "DENSIDAD f(x)", mx: [0, 2, 4, 6, 8, 10], my: [0, 0.05, 0.1, 0.15, 0.2] });
+
+// ── portada ──
+salida("formula", `<span class="c-cy">f(x)</span> = (10 − <span class="c-cy">x</span>) / 50, &nbsp; 0 ≤ <span class="c-cy">x</span> ≤ 10`);
+salida("k-ex", f(EX, 2)); salida("k-p90", f(R.p90, 2)); salida("k-s", f(SX, 2));
+
+// ═══ 01 · la probabilidad es un área ═══
+// El concepto se ve primero con una curva que sube y baja, como en los libros; la recta del caso
+// queda como ejemplo, porque con ella la integral es fácil. Es la misma curva de las láminas 6 y 7 del PPT 01:
+// 0.72 · Gamma(3; 0.75) + 0.28 · N(6.5; 1), recortada a [0, 10] y con área total 1.
+const gC0 = x => x <= 0 || x > 10 ? 0 : 0.72 * x * x * Math.exp(-x / 0.75) / (2 * 0.75 ** 3) + 0.28 * npdf(x - 6.5);
+const TC = (() => { const n = 4000, h = 10 / n, F = [0]; for (let k = 1; k <= n; k++) F.push(F[k - 1] + (gC0((k - 1) * h) + gC0(k * h)) * h / 2); return { n, h, F, Z: F[n] }; })();
+const gC = x => gC0(x) / TC.Z;
+const GC = x => { if (x <= 0) return 0; if (x >= 10) return 1; const u = x / TC.h, k = Math.floor(u); return (TC.F[k] + (u - k) * (TC.F[k + 1] - TC.F[k])) / TC.Z; };
+const GCinv = p => { let lo = 0, hi = 10; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (GC(m) < p) lo = m; else hi = m; } return (lo + hi) / 2; };
+const E1 = { a: 2, b: 5, sim: [], m: "curva" }, rnd1 = mulberry32(11);
+const d1 = x => E1.m === "curva" ? gC(x) : fX(x), D1 = x => E1.m === "curva" ? GC(x) : FX(x);
+const g1 = lienzo($("#g1"), alto, (svg, w, h) => {
+  const m = marg(w), top = E1.m === "curva" ? 0.30 : 0.22, sx = escala(-0.5, 10.5, m.l, w - m.r), sy = escala(0, top, h - m.b, m.t);
+  ejes(svg, sx, sy, { tx: "X · DÍAS", ty: "DENSIDAD f(x)", mx: [0, 2, 4, 6, 8, 10], my: E1.m === "curva" ? [0, 0.1, 0.2, 0.3] : [0, 0.05, 0.1, 0.15, 0.2] });
+  if (E1.sim.length) {                                           // histograma de la simulación, en escala de densidad
+    const ancho = 0.5, c = new Array(20).fill(0); E1.sim.forEach(x => c[Math.min(19, Math.floor(x / ancho))]++);
+    c.forEach((k, i) => { const d = Math.min(top, k / E1.sim.length / ancho); el("rect", { x: sx(i * ancho) + 1, y: sy(d), width: sx(ancho) - sx(0) - 2, height: sy(0) - sy(d), fill: "var(--vi)", "fill-opacity": .16, stroke: "var(--vi)", "stroke-opacity": .5 }, svg); });
+  }
+  const lo = Math.min(E1.a, E1.b), hi = Math.max(E1.a, E1.b), P = (a, b, n) => Array.from({ length: n + 1 }, (_, k) => { const x = a + (b - a) * k / n; return [x, d1(x)]; });
+  if (hi > lo) el("polygon", { points: [[lo, 0], ...P(lo, hi, 120), [hi, 0]].map(([x, y]) => `${sx(x)},${sy(y)}`).join(" "), fill: "var(--gr)", "fill-opacity": .22 }, svg);
+  const linea = E1.m === "curva" ? [[-0.5, 0], ...P(0, 10, 400), [10.5, 0]] : [[-0.5, 0], [0, 0], [0, fX(0)], [10, 0], [10.5, 0]];
+  el("polyline", { points: linea.map(([x, y]) => `${sx(x)},${sy(y)}`).join(" "), fill: "none", stroke: "var(--cy)", "stroke-width": 2 }, svg);
+  for (const [v, s] of [[E1.a, "a"], [E1.b, "b"]]) {
+    el("line", { x1: sx(v), x2: sx(v), y1: sy(0), y2: sy(Math.max(d1(v), 0.012)) - 6, stroke: "var(--am)", "stroke-width": 2 }, svg);
+    if (lo !== hi) tx(svg, sx(v), sy(Math.max(d1(v), 0.012)) - 12, s, { "text-anchor": "middle", fill: "var(--am)" });
+  }
+  if (lo === hi) tx(svg, sx(lo) + 8, sy(d1(lo)) - 14, `P(X = ${f(lo, 1)}) = 0`, { fill: "var(--am)" });
+  else tx(svg, sx((lo + hi) / 2), sy(Math.min(d1(lo), d1(hi), d1((lo + hi) / 2)) / 2) + 4, f(D1(hi) - D1(lo), 4), { "text-anchor": "middle", fill: "var(--gr)", "font-size": 14 });
+  if (E1.m === "curva") tx(svg, sx(8.6), sy(0.16), "ÁREA TOTAL = 1", { "text-anchor": "middle", fill: "var(--cy)", "font-size": 11, "letter-spacing": ".1em" });
+});
+function pinta1() {
+  const lo = Math.min(E1.a, E1.b), hi = Math.max(E1.a, E1.b), p = D1(hi) - D1(lo), cur = E1.m === "curva";
+  document.querySelectorAll("#seg1 button").forEach(b => b.classList.toggle("activo", b.dataset.m === E1.m));
+  salida("t1", cur ? 'UNA DENSIDAD CUALQUIERA · SUBE Y BAJA <span class="ilus">ilustrativo</span>' : "DENSIDAD DEL TIEMPO DE RESPUESTA · EL CASO");
+  salida("o-a1", dias(E1.a)); salida("o-b1", dias(E1.b)); salida("o-p1", f(p, 4));
+  const n = E1.sim.length, k = E1.sim.filter(x => x >= lo && x <= hi).length;
+  salida("o-n1", n ? String(n) : "—"); salida("o-f1", n ? f(k / n, 4) : "—");
+  salida("l1", (lo === hi
+    ? `Un valor exacto es un tramo de ancho cero: P(X = ${f(lo, 1)}) = 0. Por eso, en una variable continua, P(X ≤ ${f(lo, 1)}) = P(X &lt; ${f(lo, 1)}).`
+    : cur
+      ? `Con esta curva, P(${f(lo, 1)} ≤ X ≤ ${f(hi, 1)}) = ${f(p, 4)}: es el área bajo la curva entre ${f(lo, 1)} y ${f(hi, 1)}. Una densidad puede tener cualquier forma si nunca es negativa y su área total es 1. En el caso, la densidad es una recta y el área se calcula con facilidad.`
+      : `La probabilidad de que una solicitud se responda entre ${f(lo, 1)} y ${f(hi, 1)} días es P(${f(lo, 1)} ≤ X ≤ ${f(hi, 1)}) = ${f(p, 4)}. Es decir, el ${pct(p)} de las solicitudes se responde en ese tramo.`)
+    + (n >= 400 && lo !== hi ? ` En la simulación, la proporción observada es ${f(k / n, 4)} y se acerca al área a medida que se simulan más solicitudes.` : ""));
+  g1.dibujar();
+}
+deslizador("a1", v => { E1.a = v; pinta1(); }); deslizador("b1", v => { E1.b = v; pinta1(); });
+$("#seg1").addEventListener("click", e => { const b = e.target.closest("button"); if (!b || b.dataset.m === E1.m) return; E1.m = b.dataset.m; E1.sim = []; pinta1(); });
+$("#sim1").addEventListener("click", () => { for (let i = 0; i < 200; i++) { const u = rnd1(); E1.sim.push(E1.m === "curva" ? GCinv(u) : 10 - 10 * Math.sqrt(1 - u)); } pinta1(); });
+$("#borra1").addEventListener("click", () => { E1.sim = []; pinta1(); });
+pinta1();
+
+// ═══ 02 · probabilidad condicional ═══
+const E2 = { c: 2, d: 5 };
+const g2 = lienzo($("#g2"), alto, (svg, w, h) => {
+  const m = marg(w), sx = escala(-0.5, 10.5, m.l, w - m.r), sy = escala(0, 0.22, h - m.b, m.t);
+  ejesF(svg, sx, sy);
+  area(svg, sx, sy, 0, E2.c, { fill: "var(--rd)", "fill-opacity": .10, stroke: "none" });
+  area(svg, sx, sy, E2.c, 10, { fill: "var(--tx)", "fill-opacity": .05, stroke: "var(--tx2)", "stroke-dasharray": "4 4" });
+  if (E2.d > E2.c) area(svg, sx, sy, E2.c, E2.d, { fill: "var(--gr)", "fill-opacity": .26, stroke: "none" });
+  curva(svg, sx, sy);
+  if (E2.c > 0.4) tx(svg, sx(E2.c / 2), sy(0) - 10, "DESCARTADO", { "text-anchor": "middle", fill: "var(--rd)", "font-size": 11.5, "letter-spacing": ".08em" });
+  for (const [v, s] of [[E2.c, "c"], [E2.d, "d"]]) {
+    el("line", { x1: sx(v), x2: sx(v), y1: sy(0), y2: sy(Math.max(fX(v), 0.012)) - 6, stroke: "var(--am)", "stroke-width": 2 }, svg);
+    tx(svg, sx(v), sy(Math.max(fX(v), 0.012)) - 12, s, { "text-anchor": "middle", fill: "var(--am)" });
+  }
+  tx(svg, w - m.r, m.t - 12, "VERDE: NUMERADOR · PUNTEADO: DENOMINADOR", { "text-anchor": "end", "letter-spacing": ".08em", "font-size": 11.5 });
+});
+function pinta2() {
+  const num = E2.d > E2.c ? FX(E2.d) - FX(E2.c) : 0, den = 1 - FX(E2.c), pc = num / den;
+  salida("o-c2", dias(E2.c)); salida("o-d2", dias(E2.d));
+  salida("o-num2", f(num, 4)); salida("o-den2", f(den, 4)); salida("o-pc2", E2.d > E2.c ? f(pc, 4) : "0");
+  salida("l2", E2.d <= E2.c
+    ? `Si la solicitud ya lleva ${f(E2.c, 1)} días, ya no puede responderse antes. Elige un plazo d mayor que c.`
+    : (E2.c === 0 ? `Con c = 0 no se sabe nada adicional: el denominador es 1 y la probabilidad es P(X ≤ ${f(E2.d, 1)}) = ${f(num, 4)}.`
+      : `De las solicitudes que llegan al día ${f(E2.c, 1)} sin respuesta, el ${pct(pc)} se responde antes del día ${f(E2.d, 1)}. `
+      + `Sin la condición, la probabilidad del mismo tramo sería ${f(num, 4)}. La condición aumenta la probabilidad porque excluye las solicitudes ya respondidas.`));
+  g2.dibujar();
+}
+deslizador("c2", v => { E2.c = v; pinta2(); }); deslizador("d2", v => { E2.d = v; pinta2(); });
+pinta2();
+
+// ═══ 03 · el percentil ═══
+const E3 = { p: 0.9, prom: false };
+const g3 = lienzo($("#g3"), alto, (svg, w, h) => {
+  const m = marg(w), sx = escala(0, 20, m.l, w - m.r), sy = escala(0, 1.05, h - m.b, m.t);
+  ejes(svg, sx, sy, { tx: "c · DÍAS", ty: "(20c − c²) / 100", mx: [0, 4, 8, 10, 12, 16, 20], my: [0, 0.25, 0.5, 0.75, 1] });
+  el("rect", { x: sx(10), y: m.t, width: sx(20) - sx(10), height: h - m.t - m.b, fill: "var(--rd)", "fill-opacity": .05 }, svg);
+  tx(svg, sx(15), m.t + 16, "FUERA DEL RECORRIDO", { "text-anchor": "middle", fill: "var(--rd)", "font-size": 11.5, "letter-spacing": ".08em" });
+  const par = (a, b) => Array.from({ length: 81 }, (_, k) => { const x = a + (b - a) * k / 80; return `${sx(x)},${sy((20 * x - x * x) / 100)}`; }).join(" ");
+  el("polyline", { points: par(0, 10), fill: "none", stroke: "var(--cy)", "stroke-width": 2 }, svg);
+  el("polyline", { points: par(10, 20), fill: "none", stroke: "var(--rd)", "stroke-width": 1.5, "stroke-dasharray": "5 4" }, svg);
+  tx(svg, sx(5), sy(0.62), "F(c)", { fill: "var(--cy)", "text-anchor": "end" });
+  const r = Math.sqrt(1 - E3.p), c1 = 10 - 10 * r, c2 = 10 + 10 * r;
+  el("line", { x1: m.l, x2: w - m.r, y1: sy(E3.p), y2: sy(E3.p), stroke: "var(--am)", "stroke-dasharray": "6 4" }, svg);
+  tx(svg, m.l + 6, sy(E3.p) - 7, `p = ${f(E3.p, 2)}`, { fill: "var(--am)" });
+  el("line", { x1: sx(c1), x2: sx(c1), y1: sy(0), y2: sy(E3.p), stroke: "var(--gr)", "stroke-width": 1.5 }, svg);
+  el("line", { x1: sx(c2), x2: sx(c2), y1: sy(0), y2: sy(E3.p), stroke: "var(--rd)", "stroke-dasharray": "2 4" }, svg);
+  el("circle", { cx: sx(c1), cy: sy(E3.p), r: 6, fill: "var(--gr)" }, svg);
+  el("circle", { cx: sx(c2), cy: sy(E3.p), r: 6, fill: "none", stroke: "var(--rd)", "stroke-width": 2 }, svg);
+  tx(svg, sx(c1) - 8, sy(0) - 10, f(c1, 2), { fill: "var(--gr)", "text-anchor": "end" });
+  tx(svg, sx(c2) + 8, sy(0) - 10, f(c2, 2), { fill: "var(--rd)" });
+  if (E3.prom) {
+    el("line", { x1: sx(EX), x2: sx(EX), y1: sy(0), y2: sy(FX(EX)), stroke: "var(--tx)", "stroke-dasharray": "3 3" }, svg);
+    tx(svg, sx(EX) + 6, sy(FX(EX)) + 16, `E(X) = ${f(EX, 2)}`, { fill: "var(--tx)" });
+  }
+});
+function pinta3() {
+  const r = Math.sqrt(1 - E3.p), c1 = 10 - 10 * r, c2 = 10 + 10 * r, plazo = Math.ceil(c1 - 1e-9), inc = 1 - FX(plazo);
+  salida("o-p3", pct(E3.p, 0)); salida("o-eq3", `c² − 20c + ${f(100 * E3.p, 0)} = 0`);
+  salida("o-r3", dias(c1, 4)); salida("o-r3b", dias(c2, 4)); salida("o-inc3", `${pct(inc)} con ${plazo} días`);
+  let s = `El ${pct(E3.p, 0)} de las solicitudes se responde en ${f(c1, 2)} días o menos. La raíz ${f(c2, 2)} se descarta porque está fuera del recorrido de 0 a 10 días. `
+    + `Si el aviso promete ${plazo} días, se incumple el ${pct(inc)} de las veces.`;
+  if (E3.prom) s += ` En cambio, prometer el promedio de ${f(EX, 2)} días haría incumplir el ${pct(1 - FX(EX))} de las veces.`;
+  salida("l3", s); g3.dibujar();
+}
+deslizador("p3", v => { E3.p = v; pinta3(); });
+$("#sw-prom3").addEventListener("change", e => { E3.prom = e.target.checked; pinta3(); });
+pinta3();
+
+// ═══ 04 · el valor esperado como punto de equilibrio ═══
+const E4 = { m: 5, t: 5, r: 40 };
+const g4 = lienzo($("#g4"), w => Math.round(Math.max(240, Math.min(w * 0.56, innerHeight - 400))), (svg, w, h) => {
+  const m = { l: 24, r: 24, t: 24, b: 46 }, sx = escala(-0.5, 10.5, m.l, w - m.r), base = h - m.b - 30, k = (h - m.t - m.b - 50) / 0.2;
+  const ang = Math.max(-14, Math.min(14, 6 * (EX - E4.m))), eq = Math.abs(EX - E4.m) < 0.005;
+  const g = el("g", { transform: `rotate(${ang} ${sx(E4.m)} ${base})` }, svg);
+  const pts = [[0, 0], [0, fX(0)], [10, 0]].map(([x, y]) => `${sx(x)},${base - y * k}`).join(" ");
+  el("polygon", { points: pts, fill: "var(--cy)", "fill-opacity": .14, stroke: "var(--cy)", "stroke-width": 2 }, g);
+  el("line", { x1: sx(0), x2: sx(10), y1: base, y2: base, stroke: eq ? "var(--gr)" : "var(--tx)", "stroke-width": 3 }, g);
+  for (let x = 0; x <= 10; x += 2) { el("line", { x1: sx(x), x2: sx(x), y1: base, y2: base + 6, stroke: "var(--tx2)" }, g); tx(g, sx(x), base + 20, String(x), { "text-anchor": "middle", fill: "var(--tx2)" }); }
+  el("polygon", { points: `${sx(E4.m)},${base + 2} ${sx(E4.m) - 14},${base + 30} ${sx(E4.m) + 14},${base + 30}`, fill: eq ? "var(--gr)" : "var(--am)" }, svg);
+  el("line", { x1: m.l, x2: w - m.r, y1: base + 30, y2: base + 30, stroke: "var(--l3)" }, svg);
+  tx(svg, w - m.r, m.t, eq ? "EN EQUILIBRIO" : (ang > 0 ? "SE INCLINA A LA DERECHA" : "SE INCLINA A LA IZQUIERDA"), { "text-anchor": "end", fill: eq ? "var(--gr)" : "var(--am)", "letter-spacing": ".12em" });
+  if (eq) tx(svg, sx(E4.m), base + 50, `E(X) = ${f(EX, 4)} días`, { "text-anchor": "middle", fill: "var(--gr)" });
+});
+function pinta4() {
+  const eq = Math.abs(EX - E4.m) < 0.005, px = 1 - FX(E4.t), ei = 120 - E4.r * px;
+  salida("o-m4", dias(E4.m, 2)); salida("o-t4", dias(E4.t)); salida("o-r4", "S/" + NB + E4.r);
+  salida("o-px4", f(px, 4)); salida("o-ei4", sol(ei)); salida("o-mes4", "S/" + NB + miles(600 * ei));
+  salida("l4a", eq ? `La lámina se equilibra en E(X) = ${f(EX, 4)} días. En promedio, una respuesta tarda ${f(EX, 2)} días, es decir, 3 días y 8 horas.`
+    : `Mueve el apoyo hasta que la lámina quede horizontal. Antes, predice: ¿el equilibrio queda a la izquierda o a la derecha de 5 días?`);
+  salida("l4b", `Cada solicitud deja, en promedio, ${sol(ei)}, porque en el ${pct(px)} de los casos la respuesta supera los ${f(E4.t, 1)} días y se devuelven S/${NB}${E4.r}. `
+    + `Un mes de 600 solicitudes se presupuesta en S/${NB}${miles(600 * ei)}.`);
+  g4.dibujar();
+}
+const rm4 = deslizador("m4", v => { E4.m = v; pinta4(); });
+deslizador("t4", v => { E4.t = v; pinta4(); }); deslizador("r4", v => { E4.r = v; pinta4(); });
+$("#eq4").addEventListener("click", () => animar(E4.m, EX, 900, v => { E4.m = v; rm4.value = v; pinta4(); }, () => { E4.m = EX; pinta4(); }));
+pinta4();
+
+// ═══ 05 · varianza y desviación estándar ═══
+const E5 = { k: 1 };
+const g5 = lienzo($("#g5"), alto, (svg, w, h) => {
+  const m = marg(w), sx = escala(-0.5, 10.5, m.l, w - m.r), sy = escala(0, 0.22, h - m.b, m.t);
+  ejesF(svg, sx, sy);
+  const lo = Math.max(0, EX - E5.k * SX), hi = Math.min(10, EX + E5.k * SX);
+  area(svg, sx, sy, lo, hi, { fill: "var(--gr)", "fill-opacity": .2, stroke: "none" });
+  curva(svg, sx, sy);
+  for (const v of [EX - E5.k * SX, EX + E5.k * SX]) if (v > -0.5 && v < 10.5) el("line", { x1: sx(v), x2: sx(v), y1: sy(0), y2: m.t + 30, stroke: "var(--am)", "stroke-dasharray": "5 4" }, svg);
+  el("line", { x1: sx(EX), x2: sx(EX), y1: sy(0), y2: m.t + 18, stroke: "var(--gr)", "stroke-width": 2 }, svg);
+  tx(svg, sx(EX) + 6, m.t + 22, `μ = ${f(EX, 2)}`, { fill: "var(--gr)" });
+  const yb = m.t + 44; el("line", { x1: sx(EX), x2: sx(EX + SX), y1: yb, y2: yb, stroke: "var(--am)", "stroke-width": 2 }, svg);
+  tx(svg, sx(EX + SX / 2), yb - 7, `σ = ${f(SX, 2)}`, { "text-anchor": "middle", fill: "var(--am)" });
+});
+function pinta5() {
+  const lo = Math.max(0, EX - E5.k * SX), hi = Math.min(10, EX + E5.k * SX), pb = FX(hi) - FX(lo);
+  salida("o-ex2", f(R.ex2, 4)); salida("o-v5", f(R.vx, 4) + NB + "días²"); salida("o-s5", dias(SX, 4)); salida("o-cv5", pct(R.cvx / 100));
+  salida("o-k5", `k = ${f(E5.k, 2)}`); salida("o-pb5", f(pb, 4));
+  salida("l5", `Una respuesta típica se aparta ${f(SX, 2)} días del promedio de ${f(EX, 2)} días. El coeficiente de variación es ${pct(R.cvx / 100)}: la dispersión es casi tan grande como el promedio. Por ello, el proceso es muy irregular. `
+    + `Entre ${f(lo, 2)} y ${f(hi, 2)} días se responde el ${pct(pb)} de las solicitudes.`);
+  g5.dibujar();
+}
+deslizador("k5", v => { E5.k = v; pinta5(); });
+pinta5();
+
+// ═══ 06 · transformación lineal Y = aC + b ═══
+const E6 = { a: R.a, b: R.b };
+const g6 = lienzo($("#g6"), w => Math.round(Math.max(250, Math.min(w * 0.6, innerHeight - 360))), (svg, w, h) => {
+  const m = { l: 74, r: 18, t: 30, b: 50 }, sx = escala(0, 100, m.l, w - m.r);
+  const yC = m.t + (h - m.t - m.b) * 0.18, yY = m.t + (h - m.t - m.b) * 0.62, yCV = h - m.b + 6;
+  ejes(svg, sx, escala(0, 1, h - m.b - 24, m.t), { tx: "SOLES", sinY: true, mx: [0, 20, 40, 60, 80, 100] });
+  const muY = E6.a * R.muC + E6.b, sY = Math.abs(E6.a) * R.sC;
+  const banda = (y, mu, s, c, nom) => {
+    el("rect", { x: sx(mu - s), y: y - 12, width: sx(mu + s) - sx(mu - s), height: 24, fill: `var(--${c})`, "fill-opacity": .16, stroke: `var(--${c})` }, svg);
+    el("line", { x1: sx(mu), x2: sx(mu), y1: y - 18, y2: y + 18, stroke: `var(--${c})`, "stroke-width": 2 }, svg);
+    tx(svg, m.l - 10, y + 4, nom, { "text-anchor": "end", fill: `var(--${c})` });
+    tx(svg, sx(mu), y - 24, f(mu, 2), { "text-anchor": "middle", fill: `var(--${c})` });
+  };
+  [[R.muC - R.sC, muY - sY], [R.muC, muY], [R.muC + R.sC, muY + sY]].forEach(([c, y]) => el("line", { x1: sx(c), y1: yC + 12, x2: sx(y), y2: yY - 12, stroke: "var(--am)", "stroke-opacity": .55, "stroke-dasharray": "3 4" }, svg));
+  banda(yC, R.muC, R.sC, "cy", "HOY C"); banda(yY, muY, sY, "gr", "SISTEMA Y");
+  if (w >= 520) tx(svg, w - m.r, yY + 34, `ANCHO DE LA BANDA: 2σ = ${f(2 * sY, 2)}`, { "text-anchor": "end", fill: "var(--tx2)", "font-size": 11.5, "letter-spacing": ".08em" });
+});
+function pinta6() {
+  const muY = E6.a * R.muC + E6.b, sY = Math.abs(E6.a) * R.sC, cvc = R.sC / R.muC, cvy = sY / muY;
+  salida("o-a6", f(E6.a, 2)); salida("o-b6", (E6.b < 0 ? MENOS : "+") + NB + "S/" + NB + Math.abs(E6.b));
+  salida("o-my6", sol(muY)); salida("o-sy6", sol(sY)); salida("o-cvc6", pct(cvc)); salida("o-cvy6", pct(cvy));
+  const caso = Math.abs(E6.a - R.a) < 1e-9 && E6.b === R.b, sube = cvy > cvc + 1e-12, igual = Math.abs(cvy - cvc) < 1e-12;
+  salida("l6", `El costo promedio pasa de S/${NB}48.00 a ${sol(muY)} y la desviación estándar pasa de S/${NB}6.00 a ${sol(sY)}. `
+    + (igual ? `El CV no cambia: ${pct(cvy)}.` : `El CV ${sube ? "aumenta" : "disminuye"} de ${pct(cvc)} a ${pct(cvy)}: el costo queda ${sube ? "menos parejo, no más" : "más parejo"}.`)
+    + (caso ? " Por eso se recomienda el sistema por el ahorro, pero se advierte que el costo será más variable en términos relativos." : "")
+    + (E6.b !== 0 ? ` La constante b no cambia la desviación estándar, pero sí cambia el CV, porque cambia el promedio.` : ""));
+  g6.dibujar();
+}
+const ra6 = deslizador("a6", v => { E6.a = v; pinta6(); }), rb6 = deslizador("b6", v => { E6.b = v; pinta6(); });
+$("#caso6").addEventListener("click", () => { E6.a = R.a; E6.b = R.b; ra6.value = R.a; rb6.value = R.b; pinta6(); });
+pinta6();
+
+// ═══ 07 · la acumulada ═══
+const E7 = { x: 5, tramo: false }, A7 = 2;
+const alto7 = w => Math.round(Math.max(220, Math.min(w * 0.66, innerHeight - 430)));
+const g7a = lienzo($("#g7a"), alto7, (svg, w, h) => {
+  const m = marg(w), sx = escala(-0.5, 10.5, m.l, w - m.r), sy = escala(0, 0.22, h - m.b, m.t);
+  ejesF(svg, sx, sy);
+  const a = E7.tramo ? Math.min(A7, E7.x) : 0;
+  area(svg, sx, sy, a, E7.x, { fill: "var(--gr)", "fill-opacity": .26, stroke: "none" });
+  curva(svg, sx, sy);
+  el("line", { x1: sx(E7.x), x2: sx(E7.x), y1: sy(0), y2: sy(fX(E7.x)) - 6, stroke: "var(--am)", "stroke-width": 2 }, svg);
+  if (E7.tramo) el("line", { x1: sx(A7), x2: sx(A7), y1: sy(0), y2: sy(fX(A7)), stroke: "var(--tx2)", "stroke-dasharray": "3 3" }, svg);
+});
+const g7b = lienzo($("#g7b"), alto7, (svg, w, h) => {
+  const m = marg(w), sx = escala(-0.5, 10.5, m.l, w - m.r), sy = escala(0, 1.05, h - m.b, m.t);
+  ejes(svg, sx, sy, { tx: "X · DÍAS", ty: "F(x)", mx: [0, 2, 4, 6, 8, 10], my: [0, 0.25, 0.5, 0.75, 1] });
+  const pts = [[-0.5, 0], [0, 0]]; for (let k = 0; k <= 60; k++) { const x = 10 * k / 60; pts.push([x, FX(x)]); } pts.push([10.5, 1]);
+  el("polyline", { points: pts.map(([x, y]) => `${sx(x)},${sy(y)}`).join(" "), fill: "none", stroke: "var(--cy)", "stroke-width": 2 }, svg);
+  const F = FX(E7.x);
+  el("line", { x1: sx(E7.x), x2: sx(E7.x), y1: sy(0), y2: sy(F), stroke: "var(--am)", "stroke-dasharray": "3 3" }, svg);
+  el("line", { x1: m.l, x2: sx(E7.x), y1: sy(F), y2: sy(F), stroke: "var(--gr)", "stroke-dasharray": "3 3" }, svg);
+  el("circle", { cx: sx(E7.x), cy: sy(F), r: 6, fill: "var(--gr)" }, svg);
+  tx(svg, sx(E7.x) + 10, sy(F) + 18, f(F, 4), { fill: "var(--gr)" });
+  if (E7.tramo && E7.x > A7) {
+    const Fa = FX(A7); el("circle", { cx: sx(A7), cy: sy(Fa), r: 5, fill: "none", stroke: "var(--tx2)", "stroke-width": 2 }, svg);
+    el("line", { x1: sx(E7.x) - 14, x2: sx(E7.x) - 14, y1: sy(Fa), y2: sy(F), stroke: "var(--gr)", "stroke-width": 3 }, svg);
+    el("line", { x1: sx(A7), x2: sx(E7.x) - 14, y1: sy(Fa), y2: sy(Fa), stroke: "var(--tx2)", "stroke-dasharray": "3 3" }, svg);
+  }
+});
+function pinta7() {
+  const F = FX(E7.x), Fa = FX(A7);
+  salida("o-x7", dias(E7.x));
+  salida("l7", E7.tramo && E7.x > A7
+    ? `P(${A7} &lt; X ≤ ${f(E7.x, 1)}) = F(${f(E7.x, 1)}) − F(${A7}) = ${f(F, 4)} − ${f(Fa, 4)} = ${f(F - Fa, 4)}. Con la acumulada, la probabilidad de un tramo es una resta de alturas.`
+    : `F(${f(E7.x, 1)}) = P(X ≤ ${f(E7.x, 1)}) = ${f(F, 4)}: el ${pct(F)} de las solicitudes se responde en ${f(E7.x, 1)} días o menos. Es el área de la densidad hasta ${f(E7.x, 1)}.`);
+  g7a.dibujar(); g7b.dibujar();
+}
+deslizador("x7", v => { E7.x = v; pinta7(); });
+$("#sw-ab7").addEventListener("change", e => { E7.tramo = e.target.checked; pinta7(); });
+pinta7();
+
+// ═══ síntesis ═══
+const NODOS = [
+  { id: "f", c: "cy", k: "DENSIDAD", t: "f(x): el área\nes probabilidad", q: "¿Qué tan probable es un tramo de tiempos?", r: `P(2 ≤ X ≤ 5) = ${f(R.p25, 4)}. Un valor exacto tiene probabilidad cero.` },
+  { id: "c", c: "vi", k: "CONDICIONAL", t: "Con información\nprevia", q: "Si ya lleva 2 días, ¿qué tan probable es que se responda antes del día 5?", r: `P(X ≤ 5 | X > 2) = ${f(R.pcond, 4)}.` },
+  { id: "p", c: "am", k: "PERCENTIL", t: "El valor de un\nporcentaje", q: "¿Qué plazo puede prometer el aviso, si se acepta incumplir a lo más el 10 % de las veces?", r: `El percentil 90 es ${f(R.p90, 2)} días: el aviso puede prometer 7 días.` },
+  { id: "e", c: "gr", k: "VALOR ESPERADO", t: "El promedio\nponderado", q: "¿Cuánto tarda en promedio una respuesta? ¿Cuánto deja una solicitud?", r: `E(X) = ${f(EX, 2)} días. E(I) = S/${NB}${f(R.ei, 2)}.` },
+  { id: "v", c: "rd", k: "DISPERSIÓN", t: "σ y el\ncoeficiente CV", q: "¿Cuánto se aparta una respuesta típica del promedio?", r: `σ = ${f(SX, 2)} días y CV = ${pct(R.cvx / 100)}.` },
+  { id: "y", c: "am", k: "TRANSFORMACIÓN", t: "Y = aC + b", q: "Con el sistema automático, ¿el costo queda más parejo?", r: `E(Y) = S/${NB}${f(R.muY, 2)} y σ = S/${NB}${f(R.sY, 2)}, pero el CV aumenta a ${pct(R.cvy / 100)}: el costo queda menos parejo.` },
+  { id: "F", c: "gr", k: "ACUMULADA", t: "F(x) = P(X ≤ x)", q: "¿Qué proporción se responde en x días o menos?", r: `F(5) = ${f(FX(5), 4)}. Un tramo se calcula como F(b) − F(a).` },
+];
+cadena($("#flujo"), $("#detalle"), NODOS.map(n => ({ ...n, d: `<div class="cap">${n.k}</div><p class="q">${n.q}</p><p class="r">${n.r}</p>` })));
+$("#sintesis").innerHTML = NODOS.map(n => `<div><div class="cap">${n.k}</div><p class="q">${n.q}</p><p class="r">${n.r}</p></div>`).join("");
+
+// ═══ 08 · qué pide el gerente ═══
+cuestionario($("#quiz"), $("#lq"), ["Probabilidad", "Probabilidad condicional", "Percentil", "Valor esperado", "Desviación estándar"], [
+  ["¿Qué proporción de las solicitudes se responde en menos de 3 días?", 0, `Se da un valor y se pide una proporción: P(X &lt; 3) = F(3) = ${f(FX(3), 2)}.`],
+  ["¿En qué plazo se responde el 90&nbsp;% de las solicitudes?", 2, `Se da la proporción y se pide el valor: se despeja x de F(x) = 0.90 y se obtiene ${f(R.p90, 2)} días.`],
+  ["Una solicitud ya lleva 2 días sin respuesta. ¿Qué probabilidad hay de que se responda antes del día 5?", 1, `Se dispone de información previa y el denominador deja de ser 1: P(X &lt; 5 | X &gt; 2) = ${f(FX(5) - FX(2), 2)} / ${f(1 - FX(2), 2)} = ${f((FX(5) - FX(2)) / (1 - FX(2)), 4)}.`],
+  ["¿Cuántos días tarda, en promedio, una solicitud?", 3, `Es el promedio ponderado por la densidad: E(X) = ${f(EX, 2)} días.`],
+  ["¿Cuánto se aparta una respuesta típica del promedio?", 4, `σ = √V(X) = ${f(SX, 2)} días, en las mismas unidades que X.`],
+  ["¿Qué proporción de las solicitudes tarda más de 8 días?", 0, `P(X &gt; 8) = 1 − F(8) = ${f(1 - FX(8), 2)}.`],
+], "Elige qué herramienta responde cada pregunta. Antes, identifica qué da el enunciado y qué pide.",
+   "Primero se identifica qué da el enunciado y qué pide. Después se elige la herramienta.");
+
+</script>
+</body>
+</html>
