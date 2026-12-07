@@ -424,8 +424,8 @@ svg .lbl{fill:var(--tx)}
       <div class="col">
         <div class="panel">
           <div class="seg" id="seg6"><button type="button" data-d="m" class="activo">Saldo promedio</button><button type="button" data-d="p">Mora</button></div>
-          <div class="ctrl"><div class="fila"><label for="e6">Margen de error</label><output id="o-e6" class="c-am"></output></div>
-            <input type="range" id="e6" class="r-am" min="50" max="400" step="10" value="150"></div>
+          <div class="ctrl"><div class="fila"><label for="em6">Margen de error</label><output id="o-e6" class="c-am"></output></div>
+            <input type="range" id="em6" class="r-am" min="50" max="400" step="10" value="150"></div>
           <div class="ctrl"><div class="fila"><label for="nc6">Nivel de confianza</label><output id="o-nc6" class="c-gr"></output></div>
             <input type="range" id="nc6" class="r-gr" min="0.80" max="0.99" step="0.01" value="0.95"></div>
           <label class="interruptor" id="cpil6" hidden><input type="checkbox" id="sw-pil6" checked><span class="pista2"></span>Usar el piloto (p = 0.20). Sin piloto, p = 0.5</label>
@@ -956,7 +956,9 @@ deslizador("nc5", v => { E5.nc = v; pinta5(); });
 pinta5();
 
 // ═══ 06 · tamaño de muestra ═══
-const E6 = { d: "m", em: 150, ep: 0.04, nc: 0.95, piloto: true, N: 0 }, r6 = $("#e6");
+const E6 = { d: "m", em: 150, ep: 0.04, nc: 0.95, piloto: true, N: 0 };
+// el deslizador del margen se llama em6: «e6» es el id de la lámina (con el mismo id, el código leía la lámina y daba NaN)
+const r6 = $("#em6");
 const fin = (n0, NN) => NN ? n0 / (1 + (n0 - 1) / NN) : n0;
 function tam(E, d = E6.d) { const z = +ninv(1 - (1 - E6.nc) / 2).toFixed(4),   // el valor crítico con 4 decimales, como en las láminas
    p = E6.piloto ? PH : 0.5; return d === "m" ? (z * S_ / E) ** 2 : z * z * p * (1 - p) / (E * E); }

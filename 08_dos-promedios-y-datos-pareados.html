@@ -311,11 +311,11 @@ svg .lbl{fill:var(--tx)}
       <div class="col">
         <div class="panel">
           <h3>1 · ¿CÓMO SE OBTUVIERON LAS MUESTRAS?</h3>
-          <div class="seg" id="q1"><button type="button" data-v="ind" class="activo">Independientes</button><button type="button" data-v="par">Pareadas: el mismo sujeto dos veces</button></div>
+          <div class="seg" id="dq1"><button type="button" data-v="ind" class="activo">Independientes</button><button type="button" data-v="par">Pareadas: el mismo sujeto dos veces</button></div>
           <div id="bq2"><h3>2 · ¿SE CONOCEN LAS DESVIACIONES POBLACIONALES?</h3>
-          <div class="seg" id="q2"><button type="button" data-v="si">Sí</button><button type="button" data-v="no" class="activo">No, se estiman con s</button></div></div>
+          <div class="seg" id="dq2"><button type="button" data-v="si">Sí</button><button type="button" data-v="no" class="activo">No, se estiman con s</button></div></div>
           <div id="bq3"><h3>3 · ¿LA PRUEBA F RECHAZÓ LA IGUALDAD DE VARIANZAS?</h3>
-          <div class="seg" id="q3"><button type="button" data-v="si" class="activo">Sí, se rechazó</button><button type="button" data-v="no">No se rechazó</button></div></div>
+          <div class="seg" id="dq3"><button type="button" data-v="si" class="activo">Sí, se rechazó</button><button type="button" data-v="no">No se rechazó</button></div></div>
         </div>
       </div>
       <div class="col">
@@ -768,8 +768,9 @@ function pinta1() {
   salida("res1", `<div class="cap">LA PRUEBA QUE CORRESPONDE</div><p class="q" style="font-size:clamp(24px,2.6vw,34px);margin:8px 0 10px">${r[0]}</p>`
     + `<p class="r">${r[1]}</p><p class="mono" style="font-size:15px;line-height:1.7;margin:12px 0">${r[2].replace(/x̄/g, '<i class="ov">x</i>')}</p><p class="r"><span class="c-gr">En el caso.</span> ${r[3]}</p>`);
 }
-for (const q of ["q1", "q2", "q3"]) $("#" + q).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; E1[q] = b.dataset.v;
-  $("#" + q).querySelectorAll("button").forEach(x => x.classList.toggle("activo", x === b)); pinta1(); });
+// los controles de decisión se llaman dq1–dq3: q1–q3 son las preguntas del cuestionario (ids repetidos)
+for (const q of ["q1", "q2", "q3"]) $("#d" + q).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; E1[q] = b.dataset.v;
+  $("#d" + q).querySelectorAll("button").forEach(x => x.classList.toggle("activo", x === b)); pinta1(); });
 pinta1();
 
 // ═══ 02 · los tres caminos ═══
